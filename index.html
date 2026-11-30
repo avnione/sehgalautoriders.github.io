@@ -29,8 +29,8 @@
    new app. Nothing else to decode.
    release.ps1 increments this automatically in BOTH index.html and sw.js, and
    refuses to publish if the two ever disagree. */
-window.HERO_RELEASE = 130;
-window.HERO_BUILD = 'R180-2026.11.17.1';
+window.HERO_RELEASE = 131;
+window.HERO_BUILD = 'R181-2026.11.30.1';
 window.HERO_FRONTEND_PATCH = 'S02-ESTIMATE-UI-POLISH-2026.07.20';
 (function () {
   if (!('serviceWorker' in navigator)) return;
@@ -35455,6 +35455,292 @@ var ES_BODY=null;
       window.heroPurgeDeliveredMedia({ days: 30 });
     }
   }, 5 * 60 * 1000);
+})();
+</script>
+<!-- ============ UNPURGE PHOTOS — GM / CEO, and the WMs / supervisors they allow, see a billed vehicle's photos again (Ravi 28-11-2026) ============ -->
+<script id="unpurge-photos">
+/* Ravi 28-11-2026:
+   "The images in hero app are purged the moment the vehicle is out of the building
+    means billed and that is a good thing. But if the gm wants those photos afterwards,
+    he has to ask me and wait for hrs if I am busy. Can we give the option to unpurge
+    only for gm and wm and ceo."
+   and on the access, the same day:
+   "One wm can handle 2 ws so options ws wise. Manpower wise suppose a wm leaves, then
+    supervisor has to be given permission. So keep that in gm and ceo id. For now sehgal
+    hero wm both ws."
+
+   One Home tile opening one screen:
+     - GM and CEO always see it, for every workshop; a WM or supervisor sees it only for
+       the workshops the GM / CEO gave them (hero_photo_unpurge_me answers which);
+     - a vehicle number box (or the last 4 digits), a period, and a workshop choice when
+       the person has more than one;
+     - a table, one billed / delivered visit per line, newest purge first; tap a line and
+       its photos open under it; tap a photo to see it full size;
+     - GM / CEO also get "👥 Access": who else may unpurge, per workshop, with Give and
+       Remove. Every grant and removal is kept with who did it.
+   The photos come from Supabase hero_photo_unpurge (reads the archive ledger the R180
+   purge writes before it blanks the photos). The purge itself is untouched. The server
+   checks every call, whatever this screen shows. */
+(function(){
+  'use strict';
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function role(){ try{
+    var r=String((USER&&(USER.role||USER.Role))||'').toLowerCase(); if(r) return r;
+    var t=(String((USER&&USER.designation)||'')+' '+String((USER&&USER.level)||'')).toUpperCase();
+    if(/\bCEO\d*\b/.test(t)) return 'ceo';
+    if(/\bGM\d*\b|GENERAL MANAGER/.test(t)) return 'gm';
+    if(/\bWM\d*\b|WORKS? ?SHOP MANAGER|WORKS MANAGER/.test(t)) return 'wm';
+    if(/SUPERVISOR/.test(t)) return 'supervisor';
+    return '';
+  }catch(e){ return ''; } }
+  function hasUser(){ try{ return typeof USER!=='undefined' && !!USER; }catch(e){ return false; } }
+  function isTop(){ var r=role(); return hasUser() && (r==='gm'||r==='ceo'); }
+  function mayAsk(){ var r=role(); return hasUser() && (r==='wm'||r==='supervisor'); }
+  function userKey(){ try{ return String(USER.empno||USER.code||USER.name||'')+'|'+role(); }catch(e){ return ''; } }
+  var SLOT={front:'Front',back:'Back',right:'Right',left:'Left',odo:'Odometer',dicky:'Dicky',gate_out_plate:'Gate-out plate',gate_pass:'Gate pass',requisition:'Requisition',requisition_slip:'Requisition slip'};
+  var UP={rows:[], open:-1, busy:false, me:null, meFor:'', meAsking:false, ws:[], canManage:false, acc:null, pick:null};
+  window.HERO_UNPURGE=UP;
+  var NOT_ALLOWED='Unpurge Photos is for the GM and CEO, and for those they give access to.';
+
+  /* GM / CEO: always. WM / supervisor: only when the server says the GM / CEO gave access. */
+  function allowed(){ if(!hasUser()) return false; if(isTop()) return true; return !!(UP.me && UP.meFor===userKey() && UP.me.allowed); }
+  function checkMe(done){
+    if(!mayAsk() || typeof window.sbRpc!=='function'){ if(done) done(); return; }
+    if(UP.meFor===userKey() && UP.me){ if(done) done(); return; }
+    if(UP.meAsking) return; UP.meAsking=true; var k=userKey();
+    window.sbRpc('hero_photo_unpurge_me',{}).then(function(m){ UP.me=m||{allowed:false}; UP.meFor=k; })
+      .catch(function(){ UP.me=null; UP.meFor=''; })
+      .then(function(){ UP.meAsking=false; addTile(); if(done) done(); });
+  }
+
+  function ensureView(){
+    var v=document.getElementById('view-unpurge'); if(v) return v;
+    var ref=document.getElementById('view-targets')||document.getElementById('view-holdup'); if(!ref) return null;
+    v=document.createElement('div'); v.id='view-unpurge'; v.style.display='none';
+    v.innerHTML='<div class="wrap up"><div class="hu-topbar"><h2>🗂 Unpurge Photos</h2><div class="hu-actions">'+
+      '<button id="up-accbtn" class="hu-actbtn" style="background:#7c2d12;display:none" onclick="upAccToggle()">👥 Access</button>'+
+      '<button class="hu-actbtn" style="background:#475569" onclick="upFind()">↻ Refresh</button>'+
+      '<button class="hu-actbtn" style="background:#0f766e" onclick="showView(\'home\')">← Home</button></div></div>'+
+      '<div id="up-acc" class="up-acc" style="display:none"></div>'+
+      '<div class="up-bar"><input id="up-reg" type="search" autocomplete="off" autocapitalize="characters" placeholder="Vehicle no. / last 4" title="Vehicle number, or its last 4 digits" onkeydown="if(event.key===\'Enter\')upFind()">'+
+      '<select id="up-ws" style="display:none" onchange="upFind()"></select>'+
+      '<select id="up-days"><option value="30">30 days</option><option value="120" selected>120 days</option><option value="400">400 days</option></select>'+
+      '<button id="up-go" class="hu-actbtn" style="background:#1e3a8a" onclick="upFind()">Find</button></div>'+
+      '<div id="up-msg" class="up-msg"></div><div id="up-body"></div></div>';
+    ref.parentNode.insertBefore(v, ref.nextSibling); return v;
+  }
+
+  function dmy(s){ var m=String(s||'').match(/^(\d{4})-(\d{2})-(\d{2})(.*)$/); return m?(m[3]+'-'+m[2]+'-'+m[1]+m[4]):String(s||''); }
+  function narrow(){ try{ return !!(window.matchMedia&&window.matchMedia('(max-width:760px)').matches); }catch(e){ return false; } }
+  function photoSrc(p){ return p.source==='drive_link' && typeof huDrivePhotoSrc==='function' ? huDrivePhotoSrc(p.url) : p.url; }
+  function wsName(code){ var n=''; (UP.ws||[]).some(function(w){ if(w.code===code){ n=w.name; return true; } return false; }); return n||code||''; }
+
+  function paintWs(){
+    var s=document.getElementById('up-ws'); if(!s) return;
+    var cur=s.value||'';
+    if((UP.ws||[]).length<2){ s.style.display='none'; s.innerHTML=''; return; }
+    s.innerHTML='<option value="">All workshops</option>'+UP.ws.map(function(w){ return '<option value="'+esc(w.code)+'"'+(w.code===cur?' selected':'')+'>'+esc(w.name)+'</option>'; }).join('');
+    s.style.display='';
+  }
+
+  function paint(){
+    var b=document.getElementById('up-body'); if(!b) return;
+    if(!UP.rows.length){ b.innerHTML='<div class="hint">No billed or delivered vehicle with archived photos in this period.</div>'; return; }
+    var h='<table class="vh-t up-t"><thead><tr><th>Visit</th><th>Vehicle</th><th class="up-c-x">Workshop</th><th class="up-c-x">JC / Entry</th><th>Photos</th><th></th></tr></thead><tbody>';
+    UP.rows.forEach(function(v,i){
+      var nar=narrow(), pics=v.viewable?'<b>'+v.viewable+'</b> photo'+(v.viewable===1?'':'s'):'';
+      var cnt=nar
+        ? pics+(v.folderOnly?(v.viewable?' <span class="up-grey" title="'+v.folderOnly+' in Drive only">+'+v.folderOnly+'</span>':'<span class="up-grey">'+v.folderOnly+' in Drive</span>'):'')
+        : pics+(v.folderOnly?(v.viewable?' · ':'')+'<span class="up-grey">'+v.folderOnly+' in Drive only</span>':'');
+      h+='<tr class="up-row'+(UP.open===i?' up-open':'')+'" onclick="upToggle('+i+')"><td class="up-nw">'+esc(dmy(v.visitDate)||'—')+'</td><td class="up-nw"><b>'+esc(v.reg)+'</b></td><td class="up-c-x">'+esc(wsName(v.workshop)||'—')+'</td>'+
+         '<td class="vh-s up-c-x">'+esc(v.jcNo||'')+(v.jcNo&&v.entryId?' · ':'')+esc(v.entryId||'')+'</td><td>'+(cnt||'—')+'</td><td>'+(UP.open===i?'▾':'›')+'</td></tr>';
+      if(UP.open===i) h+='<tr class="up-detail"><td colspan="'+(narrow()?4:6)+'">'+detail(v,i)+'</td></tr>';
+    });
+    b.innerHTML=h+'</tbody></table>';
+  }
+
+  function detail(v,i){
+    var h='<div class="up-strip">';
+    (v.photos||[]).forEach(function(p,j){
+      var lbl=SLOT[p.slot]||p.slot;
+      if(p.url){
+        h+='<figure class="up-ph" onclick="event.stopPropagation();upView('+i+','+j+')"><img loading="lazy" src="'+esc(photoSrc(p))+'" alt="'+esc(lbl)+'" onerror="this.parentNode.classList.add(\'up-bad\')"><figcaption>'+esc(lbl)+'</figcaption></figure>';
+      }else{
+        h+='<figure class="up-ph up-drive" onclick="event.stopPropagation()" title="'+esc(p.drivePath||'')+'"><div>In Drive<br>archive only</div><figcaption>'+esc(lbl)+'</figcaption></figure>';
+      }
+    });
+    h+='</div>';
+    if(v.folderOnly){
+      var fp=''; (v.photos||[]).some(function(p){ if(!p.url&&p.drivePath){ fp=String(p.drivePath).replace(/\\[^\\]*$/,''); return true; } return false; });
+      h+='<div class="vh-s up-grey">These were copied to Drive and taken off the server, so the app cannot open them yet. Drive folder: <span class="up-path">'+esc(fp)+'</span></div>';
+    }
+    h+='<div class="vh-s">'+esc(wsName(v.workshop))+(v.jcNo?' · JC '+esc(v.jcNo):'')+(v.entryId?' · '+esc(v.entryId):'')+' · billed / delivered '+esc(dmy(v.purgedAt)||'—')+' · '+esc(String(v.reason||'').replace(/_/g,' ').toLowerCase())+'</div>';
+    return h;
+  }
+
+  window.upToggle=function(i){ UP.open=(UP.open===i?-1:i); paint(); };
+  try{ if(window.matchMedia) window.matchMedia('(max-width:760px)').addEventListener('change', function(){ if(UP.open>-1) paint(); }); }catch(e){}
+
+  window.upView=function(i,j){
+    var v=UP.rows[i], p=v&&v.photos&&v.photos[j]; if(!p||!p.url) return;
+    var t=document.getElementById('preview-title'), body=document.getElementById('preview-body'), m=document.getElementById('preview-modal');
+    var lbl=(SLOT[p.slot]||p.slot)+' — '+v.reg+' · '+dmy(v.visitDate);
+    if(!t||!body||!m){ window.open(p.url,'_blank'); return; }
+    t.textContent=lbl;
+    body.innerHTML='<img src="'+esc(photoSrc(p))+'" style="max-width:100%;border-radius:8px" alt="'+esc(lbl)+'">'+
+      '<div style="text-align:center;margin-top:8px;font-size:12px"><a href="'+esc(p.url)+'" target="_blank" rel="noopener" style="color:#2563eb">Open original</a></div>';
+    m.style.display='block';
+  };
+
+  window.upFind=function(){
+    if(!allowed()){ alert(NOT_ALLOWED); return; }
+    var reg=String((document.getElementById('up-reg')||{}).value||'').trim();
+    var days=+((document.getElementById('up-days')||{}).value||120)||120;
+    var ws=String((document.getElementById('up-ws')||{}).value||'');
+    var msg=document.getElementById('up-msg'), go=document.getElementById('up-go'), b=document.getElementById('up-body');
+    var clean=reg.replace(/[^A-Za-z0-9]/g,'');
+    if(clean && clean.length<4){ if(msg) msg.textContent='Type at least 4 letters or digits of the vehicle number.'; return; }
+    if(typeof window.sbRpc!=='function'){ if(msg) msg.textContent='Server connection not ready — try again in a moment.'; return; }
+    UP.busy=true; UP.open=-1; if(go) go.disabled=true;
+    if(msg) msg.textContent=clean?('Finding '+clean.toUpperCase()+'…'):'Loading the latest billed vehicles…';
+    if(b) b.innerHTML='<div class="hint">Loading…</div>';
+    window.sbRpc('hero_photo_unpurge',{p_reg:reg, p_days:days, p_limit:40, p_ws:ws}).then(function(d){
+      if(!d||!d.ok) throw new Error((d&&d.error)||'no answer');
+      UP.ws=Array.isArray(d.workshops)?d.workshops:[]; UP.canManage=!!d.canManage; paintWs();
+      var ab=document.getElementById('up-accbtn'); if(ab) ab.style.display=UP.canManage?'':'none';
+      UP.rows=Array.isArray(d.visits)?d.visits:[];
+      if(UP.rows.length===1) UP.open=0;
+      if(msg) msg.textContent=(clean?clean.toUpperCase()+': ':'Latest: ')+(ws?wsName(ws)+' · ':'')+d.count+' visit'+(d.count===1?'':'s')+' · '+d.viewable+' photo'+(d.viewable===1?'':'s')+' to see'+(d.folderOnly?' · '+d.folderOnly+' in Drive only':'')+' · last '+d.days+' days';
+      paint();
+    }).catch(function(e){
+      UP.rows=[]; if(b) b.innerHTML='';
+      if(msg) msg.textContent='▲ '+String((e&&(e.server||e.message))||e);
+    }).then(function(){ UP.busy=false; if(go) go.disabled=false; });
+  };
+
+  /* ---------- GM / CEO: who else may unpurge, per workshop ---------- */
+  window.upAccToggle=function(){
+    var p=document.getElementById('up-acc'); if(!p) return;
+    if(p.style.display!=='none'){ p.style.display='none'; return; }
+    p.style.display='block'; p.innerHTML='<div class="hint">Loading who has access…</div>'; upAccLoad();
+  };
+  function upAccLoad(note){
+    window.sbRpc('hero_photo_unpurge_access_list',{}).then(function(d){
+      if(!d||!d.ok) throw new Error((d&&d.error)||'no answer'); UP.acc=d; upAccPaint(note||'');
+    }).catch(function(e){ var p=document.getElementById('up-acc'); if(p) p.innerHTML='<div class="up-msg">▲ '+esc((e&&(e.server||e.message))||e)+'</div>'; });
+  }
+  function upAccPaint(note){
+    var p=document.getElementById('up-acc'), d=UP.acc; if(!p||!d) return;
+    var h='<div class="vh-h3">Who else can unpurge — GM and CEO always can</div>';
+    h+='<table class="vh-t up-t up-acc-t"><thead><tr><th>Person</th><th class="up-c-x">Role</th><th>Workshop</th><th class="up-c-x">Given by</th><th></th></tr></thead><tbody>';
+    if(!(d.grants||[]).length) h+='<tr><td colspan="5" class="vh-s">Nobody yet.</td></tr>';
+    (d.grants||[]).forEach(function(g){
+      h+='<tr><td><b>'+esc(g.name||g.login)+'</b>'+(g.active?'':' <span class="up-grey">(left — access stopped)</span>')+'<div class="vh-s">'+esc(g.login)+'</div></td><td class="up-c-x">'+esc(String(g.role||'').toUpperCase())+'</td>'+
+         '<td>'+esc(g.wsName||g.workshop)+'</td><td class="vh-s up-c-x">'+esc(g.grantedBy||'')+' · '+esc(dmy(g.grantedAt))+'</td>'+
+         '<td><button class="vh-mini up-x" onclick="upAccRevoke('+(+g.id)+')" title="Remove access">✕</button></td></tr>';
+    });
+    h+='</tbody></table>';
+    var sel=UP.pick;
+    h+='<div class="up-give"><div class="vh-s"><b>Give access</b> — a WM or supervisor, for the workshops ticked</div>'+
+       '<input id="up-acc-q" type="search" autocomplete="off" placeholder="Name or login" oninput="upAccFind()" value="'+esc(sel?sel.name:'')+'">'+
+       '<div id="up-acc-hits" class="up-hits"></div>'+
+       '<div class="up-wsbox">'+(d.workshops||[]).map(function(w){ return '<label><input type="checkbox" class="up-acc-ws" value="'+esc(w.code)+'"> '+esc(w.name)+'</label>'; }).join('')+'</div>'+
+       '<input id="up-acc-note" type="text" maxlength="200" placeholder="Reason (e.g. WM on leave)">'+
+       '<button id="up-acc-go" class="hu-actbtn" style="background:#7c2d12" onclick="upAccGrant()">Give access</button>'+
+       '<div id="up-acc-msg" class="up-msg">'+esc(note||'')+'</div></div>';
+    p.innerHTML=h;
+  }
+  window.upAccFind=function(){
+    var q=String((document.getElementById('up-acc-q')||{}).value||'').trim().toUpperCase(), box=document.getElementById('up-acc-hits'); if(!box) return;
+    UP.pick=null;
+    if(q.length<2){ box.innerHTML=''; return; }
+    var hits=((UP.acc&&UP.acc.people)||[]).filter(function(x){ return (String(x.name)+' '+String(x.login)).toUpperCase().indexOf(q)>-1; }).slice(0,8);
+    box.innerHTML=hits.length?hits.map(function(x){ return '<button class="vh-mini" onclick="upAccPick(\''+esc(x.id)+'\')">'+esc(x.name)+' · '+esc(String(x.role).toUpperCase())+' · '+esc(x.login)+'</button>'; }).join(''):'<span class="vh-s">No active WM or supervisor matches.</span>';
+  };
+  window.upAccPick=function(id){
+    var x=null; ((UP.acc&&UP.acc.people)||[]).some(function(p){ if(p.id===id){ x=p; return true; } return false; });
+    if(!x) return; UP.pick=x;
+    var q=document.getElementById('up-acc-q'), box=document.getElementById('up-acc-hits'), m=document.getElementById('up-acc-msg');
+    if(q) q.value=x.name; if(box) box.innerHTML=''; if(m) m.textContent='Selected: '+x.name+' ('+String(x.role).toUpperCase()+'). Tick the workshops, then Give access.';
+  };
+  window.upAccGrant=function(){
+    var m=document.getElementById('up-acc-msg'), go=document.getElementById('up-acc-go');
+    var ws=Array.prototype.slice.call(document.querySelectorAll('.up-acc-ws:checked')).map(function(c){ return c.value; });
+    if(!UP.pick){ if(m) m.textContent='Pick a person from the list first.'; return; }
+    if(!ws.length){ if(m) m.textContent='Tick at least one workshop.'; return; }
+    var note=String((document.getElementById('up-acc-note')||{}).value||'').trim(), who=UP.pick;
+    if(go) go.disabled=true; if(m) m.textContent='Giving access to '+who.name+'…';
+    window.sbRpc('hero_photo_unpurge_grant',{p_profile:who.id, p_workshops:ws, p_note:note}).then(function(r){
+      if(!r||!r.ok) throw new Error((r&&r.error)||'not saved');
+      UP.pick=null; upAccLoad('✓ '+who.name+': '+ws.map(wsName).join(', ')+(r.added?'':' (already had it)'));
+    }).catch(function(e){ if(m) m.textContent='▲ '+String((e&&(e.server||e.message))||e); if(go) go.disabled=false; });
+  };
+  window.upAccRevoke=function(id){
+    var g=null; ((UP.acc&&UP.acc.grants)||[]).some(function(x){ if(+x.id===+id){ g=x; return true; } return false; });
+    if(!g || !confirm('Remove Unpurge access for '+(g.name||g.login)+' — '+(g.wsName||g.workshop)+'?')) return;
+    var m=document.getElementById('up-acc-msg'); if(m) m.textContent='Removing…';
+    window.sbRpc('hero_photo_unpurge_revoke',{p_grant_id:+id}).then(function(r){
+      if(!r||!r.ok) throw new Error('not removed — refresh and try again');
+      upAccLoad('✓ Removed: '+(g.name||g.login)+' — '+(g.wsName||g.workshop));
+    }).catch(function(e){ if(m) m.textContent='▲ '+String((e&&(e.server||e.message))||e); });
+  };
+
+  /* tile + route + deep link — same shape as the Workshop Programme tile (R150) */
+  function addTile(){
+    try{
+      var box=document.getElementById('home-tiles'); if(!box) return;
+      var have=box.querySelector('[data-unpurge]');
+      if(!allowed()){ if(have) have.remove(); if(mayAsk()) checkMe(); return; }
+      if(have) return;
+      var t=document.createElement('div'); t.className='mod-tile ops'; t.setAttribute('data-unpurge','1');
+      t.style.cssText='--tile-c:#1e3a8a;--tile-bg:#eff6ff'; t.setAttribute('onclick',"openModule('unpurge')");
+      t.innerHTML='<div class="mt-ic">🗂</div><div><div class="mt-tt">Unpurge Photos</div><div class="mt-dd">Photos of billed and delivered vehicles — gate entry and requisition. GM · CEO, and those they allow.</div></div><div class="mt-arrow">›</div>';
+      box.appendChild(t);
+    }catch(e){}
+  }
+  var origTiles=window.renderHomeTiles;
+  if(typeof origTiles==='function') window.renderHomeTiles=function(){ var r=origTiles.apply(this, arguments); addTile(); return r; };
+  addTile(); setTimeout(addTile,1500); setTimeout(addTile,5000);
+  try{ var tb=document.getElementById('home-tiles'), tmr=null; if(tb&&window.MutationObserver) new MutationObserver(function(){ if(tmr) return; tmr=setTimeout(function(){ tmr=null; addTile(); },200); }).observe(tb,{childList:true}); }catch(e){}
+  /* showView() only switches its own fixed list of screens, so this screen shows and
+     hides itself — the same way the R180 uniform-PPE screen does. A reload never
+     resumes it (boot's RESUMABLE list), so it can never come back as a blank page. */
+  var prevSV=window.showView;
+  if(typeof prevSV==='function') window.showView=function(name){
+    var r=prevSV.apply(this, arguments), v=document.getElementById('view-unpurge');
+    if(v){
+      if(name==='unpurge'){ try{ document.querySelectorAll('[id^="view-"]').forEach(function(el){ if(el!==v) el.style.display='none'; }); }catch(e){} v.style.display='block'; }
+      else v.style.display='none';
+    }
+    return r;
+  };
+  var origOpen=window.openModule;
+  window.openModule=function(id){
+    if(id==='unpurge'){
+      if(!allowed()){
+        if(mayAsk() && !(UP.me && UP.meFor===userKey())){ checkMe(function(){ if(allowed()) openModule('unpurge'); else alert(NOT_ALLOWED); }); return; }
+        alert(NOT_ALLOWED); return;
+      }
+      ensureView(); showView('unpurge'); if(!UP.rows.length && !UP.busy) upFind(); return;
+    }
+    return origOpen.apply(this, arguments);
+  };
+  function deepLink(){ try{ if(location.hash==='#unpurge' && hasUser()){ history.replaceState(null,'',location.pathname+location.search); openModule('unpurge'); } }catch(e){} }
+  setTimeout(deepLink, 4500); window.addEventListener('hashchange', deepLink);
+
+  var css=document.createElement('style'); css.id='unpurge-style';
+  css.textContent='.up-bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.up-bar input{flex:1 1 180px;min-width:0;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;text-transform:uppercase}'+
+    '.up-bar select{width:auto;flex:0 0 auto;padding:8px;border:1px solid #cbd5e1;border-radius:8px}.up-bar button{flex:0 0 auto}.up-nw{white-space:nowrap}.up-msg{font-size:13px;color:#334155;margin:4px 0 6px;min-height:18px}'+
+    '.up-t{table-layout:auto}.up-t td{font-size:13px;vertical-align:middle}.up-t tr.up-row td:last-child{width:16px;text-align:center}.up-row{cursor:pointer}.up-row:hover td,.up-open td{background:#eff6ff}.up-detail td{background:#f8fafc}'+
+    '.up-strip{display:flex;gap:8px;overflow-x:auto;padding:4px 0 6px}.up-ph{margin:0;flex:0 0 auto;width:112px;cursor:pointer;text-align:center}'+
+    '.up-ph img{width:112px;height:84px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1;background:#e2e8f0;display:block}'+
+    '.up-ph figcaption{font-size:11px;color:#334155;margin-top:2px}.up-drive{cursor:default}.up-drive div{width:112px;height:84px;border:1px dashed #94a3b8;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#64748b;background:#f1f5f9}'+
+    '.up-bad img{opacity:.25}.up-grey{color:#64748b}.up-path{font-family:monospace;font-size:11px;word-break:break-all}'+
+    '.up-acc{border:1px solid #fed7aa;background:#fff7ed;border-radius:8px;padding:8px 10px;margin:6px 0}.up-acc-t td:last-child{width:28px;text-align:center}.up-x{color:#b91c1c}'+
+    '.up-give{display:flex;flex-direction:column;gap:6px;margin-top:6px}.up-give input[type=search],.up-give input[type=text]{padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}'+
+    '.up-hits{display:flex;flex-wrap:wrap;gap:6px}.up-wsbox{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}.up-wsbox label{display:inline-flex;align-items:center;gap:6px;margin:0;text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;color:#0f172a}.up-wsbox input{width:18px;height:18px;margin:0}.up-give .hu-actbtn{align-self:flex-start}'+
+    '@media(max-width:760px){.up-c-x{display:none}.up-t td,.up-t th{padding:6px 5px}.up-ph,.up-ph img,.up-drive div{width:96px}.up-ph img,.up-drive div{height:72px}}';
+  document.head.appendChild(css);
 })();
 </script>
 
