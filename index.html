@@ -32,8 +32,8 @@
    new app. Nothing else to decode.
    release.ps1 increments this automatically in BOTH index.html and sw.js, and
    refuses to publish if the two ever disagree. */
-window.HERO_RELEASE = 131;
-window.HERO_BUILD = 'R181-2026.11.30.1';
+window.HERO_RELEASE = 132;
+window.HERO_BUILD = 'R182-2026.12.01.1';
 window.HERO_FRONTEND_PATCH = 'S02-ESTIMATE-UI-POLISH-2026.07.20';
 (function () {
   if (!('serviceWorker' in navigator)) return;
@@ -36553,9 +36553,11 @@ var ES_BODY=null;
   function checkMe(done){
     if(!mayAsk() || typeof window.sbRpc!=='function'){ if(done) done(); return; }
     if(UP.meFor===userKey() && UP.me){ if(done) done(); return; }
+    /* R182: a failed check waits 60 s before the tile asks again (it asked again at once, without end; with no server session the page froze). A tap still asks at once. */
+    if(!done && UP.failFor===userKey() && Date.now()-UP.failAt<60000) return;
     if(UP.meAsking) return; UP.meAsking=true; var k=userKey();
-    window.sbRpc('hero_photo_unpurge_me',{}).then(function(m){ UP.me=m||{allowed:false}; UP.meFor=k; })
-      .catch(function(){ UP.me=null; UP.meFor=''; })
+    window.sbRpc('hero_photo_unpurge_me',{}).then(function(m){ UP.me=m||{allowed:false}; UP.meFor=k; UP.failFor=''; })
+      .catch(function(){ UP.me=null; UP.meFor=''; UP.failFor=k; UP.failAt=Date.now(); })
       .then(function(){ UP.meAsking=false; addTile(); if(done) done(); });
   }
 
