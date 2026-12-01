@@ -55,3 +55,11 @@ self.addEventListener('message', function (event) {
 });
 """ % build)
 print("sandbox built:", build, "sandbox.js v=" + ver)
+
+# R182 (01-12-2026): private data guard. Every file of this repo is public (GitHub Pages); a STOP fails the build.
+# The guard needs node and the private SHA-256 list kept outside this repo (see tools/private-data/check-public-build.mjs).
+import subprocess
+guard = os.path.join(ROOT, "tools", "private-data", "check-public-build.mjs")
+r = subprocess.run(["node", guard, ROOT])
+if r.returncode != 0:
+    sys.exit("STOP: private data guard failed (exit %d) - do not commit or publish this build" % r.returncode)

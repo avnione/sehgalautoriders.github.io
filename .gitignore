@@ -89,3 +89,10 @@
 !brand/sehgal-autoriders-logo-square.svg
 !brand/sehgal-autoriders-logo-on-dark.svg
 !brand/sehgal-autoriders-logo-square-white.svg
+# R182 (01-12-2026): the private data guard. Every file here is public, so a build that would put a customer or staff
+# mobile, chassis number, e-mail or name into it fails (sandbox/build.py runs the guard). The guard holds no private
+# value: its private list is SHA-256 only and is kept outside this repo. By NAME, as above.
+!tools/
+!tools/private-data/
+!tools/private-data/check-public-build.mjs
+!tools/private-data/public-on-purpose.json

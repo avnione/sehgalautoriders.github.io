@@ -1,0 +1,37 @@
+{
+ "what": "Values that stay in the public Sehgal Hero page on purpose, by SHA-256 only (mobile = 10 digits, e-mail = lower-case, chassis = as written). Anything else that looks like a mobile, e-mail or chassis number fails the guard.",
+ "made": "01-12-2026 R182 security release",
+ "mobiles": [
+  {
+   "sha256": "7619ee8cea49187f309616e30ecf54be072259b43760f1f550a644945d5572f2",
+   "why": "made-up example in the 'Customer mobile' input placeholder"
+  },
+  {
+   "sha256": "992f32f92e85965730958e5a89f6d2aeb382b444ed1e685360956904ae9b1a78",
+   "why": "owner's own company number: the HR + uniform screens may test-dial ONLY this number (Standing Rule 2 hard lock); also in maruti-truth.html"
+  },
+  {
+   "sha256": "713a83e40cb3039554ed9b3f856dd15611eeebc8829c0663edaa5d8a08556f55",
+   "why": "owner's own second company number: same safe test-dial lock"
+  }
+ ],
+ "emails": [
+  {
+   "sha256": "e233d4a29013e9d87150c6237c6777bedf379ebf1acdc5d6126fec7e8bb74fb5",
+   "why": "made-up example in the 'Customer email' input placeholder"
+  },
+  {
+   "sha256": "a2153a155c4b7a5bce235fdf35886d4c1927977df7eb308d93329ec8f24c2443",
+   "why": "made-up example in the reader-account 'Google email' input placeholder"
+  }
+ ],
+ "chassis": [
+  {
+   "sha256": "860fd70a30f2dd2320b34670f95649bc462ab5ba2f0125b975e822dad8f83e89",
+   "why": "made-up chassis number MBLHA0000XY000001 (OCR example text and its translation)"
+  }
+ ],
+ "skip_files": [
+  "tools/private-data/public-on-purpose.json"
+ ]
+}
