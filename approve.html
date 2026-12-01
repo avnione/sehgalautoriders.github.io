@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>AVNI Direct Approvals</title>
+<title>Direct Approvals</title>
 <style>
   :root {
     --bg: #F4F7FB;
@@ -107,9 +107,9 @@
 </head>
 <body>
 <main id="root" class="card">
-  <div class="badge">AVNI</div>
+  <div class="badge">ONE MOMENT</div>
   <h1>Working on your answer...</h1>
-  <p>Please wait one second while AVNI saves your choice.</p>
+  <p>Please wait one second while your choice is saved.</p>
 </main>
 <script>
 (function () {
@@ -147,10 +147,10 @@
     if (info.at) metaParts.push("Time: <b>" + esc(info.at) + "</b>");
     root.innerHTML =
       '<div class="badge">SAVED</div>' +
-      "<h1>Saved in AVNI</h1>" +
+      "<h1>Your choice is saved</h1>" +
       "<p>Your choice <b>" + esc(info.label || info.action || "Recorded") + "</b>" +
       (info.appName ? " for <b>" + esc(info.appName) + "</b>" : "") +
-      " is recorded directly on our AVNI server.</p>" +
+      " is recorded directly on our server.</p>" +
       noteHtml +
       '<div class="meta">' + metaParts.join(" &middot; ") + "</div>" +
       '<button type="button" class="btn grey" id="closeBtn">Close Window</button>' +
@@ -169,23 +169,23 @@
       '<div class="badge">NOT SAVED</div>' +
       "<h1>Could not save</h1>" +
       "<p>" + esc(msg || "This approval link is not valid.") + "</p>" +
-      '<p class="foot">Please tap the button again from your latest AVNI email.</p>';
+      '<p class="foot">Please tap the button again from your latest approval email.</p>';
   }
 
   function showInfo() {
     root.className = "card";
     root.innerHTML =
-      '<div class="badge">AVNI APPROVALS</div>' +
-      "<h1>AVNI Direct Approvals</h1>" +
-      "<p>This page saves your email approval choices directly on our AVNI server without sending any reply email.</p>";
+      '<div class="badge">APPROVALS</div>' +
+      "<h1>Direct Approvals</h1>" +
+      "<p>This page saves your email approval choices directly on our server without sending any reply email.</p>";
   }
 
   async function submitChoice(p, noteText) {
     root.className = "card";
     root.innerHTML =
       '<div class="badge">SAVING</div>' +
-      "<h1>Saving in AVNI...</h1>" +
-      "<p>Sending your choice <b>" + esc(p.l || p.a) + "</b> directly to our AVNI server.</p>";
+      "<h1>Saving your choice...</h1>" +
+      "<p>Sending your choice <b>" + esc(p.l || p.a) + "</b> directly to our server.</p>";
     try {
       const payload = {
         b: p.b || "",
@@ -217,7 +217,7 @@
         note: noteText || ""
       });
     } catch (_) {
-      showError("Could not reach the AVNI server. Please check internet and try again.");
+      showError("Could not reach the server. Please check internet and try again.");
     }
   }
 
@@ -226,12 +226,12 @@
     root.innerHTML =
       '<div class="badge">REPLY NEEDED</div>' +
       "<h1>" + esc(p.n || p.c) + " (" + esc(p.c) + ")</h1>" +
-      "<p>Write one short line telling AVNI what to do, then tap Save Answer.</p>" +
+      "<p>Write one short line telling us what to do, then tap Save Answer.</p>" +
       '<form id="clarifyForm">' +
       '<textarea id="noteBox" rows="3" required placeholder="Example: Keep it, or Remove it"></textarea>' +
-      '<button type="submit" class="btn green" id="saveBtn">Save Answer in AVNI</button>' +
+      '<button type="submit" class="btn green" id="saveBtn">Save Answer</button>' +
       "</form>" +
-      '<p class="foot">Your answer saves straight to our AVNI server. No email is sent.</p>';
+      '<p class="foot">Your answer saves straight to our server. No email is sent.</p>';
     document.getElementById("clarifyForm").addEventListener("submit", function (ev) {
       ev.preventDefault();
       const note = (document.getElementById("noteBox").value || "").trim();
