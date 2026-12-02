@@ -32,8 +32,8 @@
    new app. Nothing else to decode.
    release.ps1 increments this automatically in BOTH index.html and sw.js, and
    refuses to publish if the two ever disagree. */
-window.HERO_RELEASE = 133;
-window.HERO_BUILD = 'R183-2026.12.01.3';
+window.HERO_RELEASE = 134;
+window.HERO_BUILD = 'R184-2026.12.02.1';
 window.HERO_FRONTEND_PATCH = 'S02-ESTIMATE-UI-POLISH-2026.07.20';
 (function () {
   if (!('serviceWorker' in navigator)) return;
@@ -6390,6 +6390,284 @@ window.addEventListener('offline',function(){ INS5.online=false; i5Head(); });
 </script>
 
 
+
+<!-- PARTS-EXPLORER:VIEW START -->
+<style id="px-style">
+#view-partsexplorer{font-family:var(--ds-font);color:var(--ds-ink);background:var(--ds-canvas);min-height:calc(100vh - 54px)}
+.px-shell{display:flex;flex-direction:column;height:calc(100vh - 58px);min-height:580px;background:var(--ds-canvas);overflow:hidden}
+.px-bar{flex:0 0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:var(--ds-surface);border-bottom:1px solid var(--ds-stroke)}
+.px-title{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;letter-spacing:.2px;white-space:nowrap}
+.px-title .px-mark{background:var(--hero-logo-red,#C0392B);color:#fff;font-size:11px;font-weight:800;padding:3px 7px;border-radius:4px;letter-spacing:.8px}
+.px-picker-btn{display:flex;align-items:center;gap:8px;min-height:38px;padding:6px 12px;border:1px solid var(--ds-stroke);border-radius:6px;background:var(--ds-surface-alt);color:var(--ds-ink);font-size:13px;font-weight:700;cursor:pointer;max-width:290px}
+.px-picker-btn:hover{border-color:var(--ds-accent)}
+.px-picker-btn .px-pmodel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.px-picker-btn .px-pchev{color:var(--ds-muted);font-size:11px}
+.px-variants{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.px-vchip{border:1px solid var(--ds-stroke);background:var(--ds-surface);color:var(--ds-ink);font-size:12px;font-weight:700;padding:5px 10px;border-radius:6px;cursor:pointer;transition:all .15s}
+.px-vchip:hover{border-color:var(--ds-accent)}
+.px-vchip.on{background:var(--hero-fill-accent,#1769E0);border-color:var(--hero-fill-accent,#1769E0);color:#fff}
+.px-tabs{margin-left:auto;display:flex;gap:4px;background:var(--ds-surface-alt);border:1px solid var(--ds-stroke);border-radius:6px;padding:3px}
+.px-tab{border:none;background:transparent;color:var(--ds-muted);font-size:12.5px;font-weight:700;padding:6px 13px;border-radius:4px;cursor:pointer;transition:all .15s}
+.px-tab.on{background:var(--ds-surface);color:var(--ds-ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.px-main{flex:1 1 auto;position:relative;overflow:hidden;min-height:0}
+.px-foot{flex:0 0 auto;background:var(--ds-surface);border-top:1px solid var(--ds-stroke);color:var(--ds-muted);font-size:12px;line-height:1.45;padding:6px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.px-foot b{color:var(--ds-ink)}
+.px-refnote{background:var(--ds-amber-tint);color:var(--ds-amber);border:1px solid var(--ds-stroke);font-size:12px;font-weight:700;padding:5px 12px;display:none}
+.px-refnote.show{display:block}
+
+/* Stage: Real Bike Explode & Compress */
+#px-stage-home{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--ds-canvas)}
+#px-rig{flex:1 1 auto;position:relative;overflow:hidden;background:#ffffff}
+:root[data-theme="dark"] #px-rig{background:#ffffff;border-top:1px solid var(--ds-stroke);border-bottom:1px solid var(--ds-stroke)}
+#px-rig .px-plinth{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);width:54%;height:14px;background:radial-gradient(ellipse,rgba(15,23,42,.18),transparent 70%);pointer-events:none;transition:opacity .4s ease}
+#px-hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--ds-surface);color:var(--ds-muted);border:1px solid var(--ds-stroke);font-size:12px;font-weight:600;padding:4px 12px;border-radius:4px;z-index:8;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;transition:opacity .25s ease}
+#px-bikebox{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);background:transparent}
+#px-bikebox>img{display:block;width:100%;height:100%;mix-blend-mode:multiply;transition:opacity .6s ease}
+#px-bikebox.exploded>img{opacity:0;visibility:hidden;transition:opacity .55s ease,visibility 0s .65s}
+.px-zone,.px-ztint{position:absolute;inset:0;pointer-events:none;background-size:100% 100%;background-repeat:no-repeat}
+.px-zone{opacity:0;mix-blend-mode:multiply;transition:transform .9s cubic-bezier(.22,.61,.36,1),opacity .35s ease;cursor:pointer;will-change:transform}
+.px-zone.settled{opacity:1}
+.px-zone.clickable{pointer-events:auto}
+.px-ztint{background-image:none!important;background-color:rgba(23,105,224,.14);opacity:0;transition:opacity .2s}
+.px-zhit{position:absolute;inset:0;cursor:pointer}
+.px-zhit.zh-on+.px-ztint{opacity:1}
+.px-zhit.zh-on~.px-zone{opacity:1}
+#px-xlines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .45s ease 1.05s;z-index:5}
+#px-xlines.show{opacity:1}
+#px-xlines line{stroke:#475569;stroke-width:1.15;stroke-dasharray:5 4;opacity:.75}
+.px-zlabel{position:absolute;transform:translate(-50%,-100%);background:#0F172A;color:#F8FAFC;font-size:12px;font-weight:700;padding:5px 10px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;border:1px solid rgba(255,255,255,.14);box-shadow:0 4px 12px rgba(15,23,42,.24)}
+.px-zlabel small{color:#CBD5E1;font-weight:600;margin-left:6px}
+.px-zlabel.col{text-align:left;pointer-events:auto;cursor:pointer;transform:none}
+.px-zlabel.col:hover{background:#1769E0;border-color:#6FA2EE}
+#px-tools{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;z-index:10;flex-wrap:wrap;justify-content:center}
+.px-btn{border:1px solid var(--ds-stroke);background:var(--ds-surface);color:var(--ds-ink);font-size:12.5px;font-weight:700;padding:9px 18px;border-radius:6px;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.10);transition:all .15s;min-height:38px}
+.px-btn:hover{border-color:var(--ds-accent);color:var(--ds-accent)}
+.px-btn.pri{background:var(--hero-fill-accent,#1769E0);border-color:var(--hero-fill-accent,#1769E0);color:#fff}
+.px-btn.pri:hover{filter:brightness(1.08);color:#fff}
+.px-btn.sm{padding:6px 11px;font-size:12px;min-height:32px;box-shadow:none}
+
+/* Bottom Billing Category Rail */
+#px-rail{flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;padding:8px 12px;background:var(--ds-surface);border-top:1px solid var(--ds-stroke)}
+.px-cat{flex:0 0 auto;min-width:124px;background:var(--ds-surface-alt);border:1px solid var(--ds-stroke);border-radius:6px;padding:7px 11px;cursor:pointer;transition:all .15s}
+.px-cat:hover{border-color:var(--ds-accent);transform:translateY(-1px)}
+.px-cat .cn{font-size:12.5px;font-weight:800;color:var(--ds-ink)}
+.px-cat .cc{font-size:11.5px;color:var(--ds-muted);font-weight:600;margin-top:2px}
+.px-cat .cs{font-size:11.5px;font-weight:700;margin-top:2px;display:flex;align-items:center;gap:5px}
+.px-cat .cs i{width:6px;height:6px;border-radius:2px;display:inline-block}
+.px-cat .cs.ok{color:var(--ds-green)} .px-cat .cs.ok i{background:var(--ds-green)}
+.px-cat .cs.no{color:var(--ds-red)} .px-cat .cs.no i{background:var(--ds-red)}
+
+/* Zone Figure Chooser Modal */
+#px-zmenu{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.45);z-index:25;padding:16px}
+#px-zmenu.open{display:flex}
+#px-zmenucard{background:var(--ds-surface);border:1px solid var(--ds-stroke);border-radius:10px;padding:16px;width:min(440px,100%);max-height:85%;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.32)}
+#px-zmenucard h4{font-size:12px;letter-spacing:.9px;color:var(--ds-muted);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.px-zmbtn{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--ds-stroke);border-radius:6px;background:var(--ds-surface-alt);color:var(--ds-ink);font-size:13px;font-weight:700;cursor:pointer;margin-bottom:7px;text-align:left}
+.px-zmbtn:hover{border-color:var(--ds-accent);color:var(--ds-accent)}
+.px-zmbtn small{color:var(--ds-muted);font-weight:600;white-space:nowrap}
+
+/* Stage: Official EPC Figures + Callout Hotspots + Synced Table */
+#px-stage-views{position:absolute;inset:0;display:none;flex-direction:column;background:var(--ds-canvas)}
+#px-vtabs{flex:0 0 auto;display:flex;gap:5px;padding:8px 12px;background:var(--ds-surface);border-bottom:1px solid var(--ds-stroke);overflow-x:auto;align-items:center}
+.px-vtab{flex:0 0 auto;border:1px solid var(--ds-stroke);background:var(--ds-surface-alt);color:var(--ds-ink);font-size:12px;font-weight:700;padding:6px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.px-vtab.on{background:var(--hero-fill-accent,#1769E0);color:#fff;border-color:var(--hero-fill-accent,#1769E0)}
+#px-vbody{flex:1 1 auto;display:flex;overflow:hidden;min-height:0}
+#px-vwrap{flex:1 1 56%;position:relative;display:flex;min-width:0;background:var(--ds-surface-alt)}
+#px-vzoom{position:absolute;top:10px;left:10px;z-index:6;display:flex;flex-direction:column;gap:5px}
+#px-vzoom button{width:34px;height:34px;border-radius:6px;border:1px solid var(--ds-stroke);background:var(--ds-surface);color:var(--ds-ink);font-weight:800;font-size:16px;cursor:pointer}
+#px-vzoom button:hover{border-color:var(--ds-accent);color:var(--ds-accent)}
+#px-vscroll{flex:1 1 auto;overflow:auto;padding:10px 10px 10px 52px}
+#px-vimgbox{position:relative;transform-origin:0 0;width:fit-content;background:#fff;border-radius:8px;border:1px solid var(--ds-stroke)}
+#px-vimgbox img{display:block;max-width:none;border-radius:8px}
+.px-hot{position:absolute;width:28px;height:28px;transform:translate(-50%,-50%);border-radius:6px;cursor:pointer;border:2px solid rgba(23,105,224,.35)}
+.px-hot.mapped{border-color:rgba(22,132,74,.65);background:rgba(22,132,74,.10)}
+.px-hot.hov{box-shadow:0 0 0 3px rgba(23,105,224,.9),0 0 0 7px rgba(23,105,224,.22)}
+.px-hot.sel{border-color:#C02634;box-shadow:0 0 0 3px rgba(192,38,52,.9),0 0 0 8px rgba(192,38,52,.22)}
+.px-hotchip{position:absolute;transform:translate(-50%,-135%);background:#0F172A;color:#fff;font-size:12px;font-weight:700;padding:5px 10px;border-radius:6px;white-space:nowrap;z-index:8;display:flex;gap:7px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.px-hotchip a{color:#93C5FD;font-family:Consolas,monospace;font-size:12px;font-weight:800;text-decoration:underline;cursor:pointer}
+.px-hotchip small{color:#CBD5E1;font-weight:600}
+#px-vlegend{flex:1 1 44%;overflow-y:auto;background:var(--ds-surface);border-left:1px solid var(--ds-stroke)}
+#px-vlegend h3{font-size:12px;font-weight:800;letter-spacing:.6px;color:var(--ds-muted);padding:10px 14px 6px;border-bottom:1px solid var(--ds-stroke);position:sticky;top:0;background:var(--ds-surface);z-index:4}
+.px-fnl{font-size:11.5px;color:var(--ds-muted);font-weight:500;margin-top:3px;line-height:1.35}
+
+/* Billing Category Overlay Screen */
+#px-fig{position:absolute;inset:0;background:var(--ds-surface);display:none;flex-direction:column;z-index:20}
+#px-fig.open{display:flex}
+#px-fcrumb{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:var(--hero-fill-accent,#1769E0);color:#fff;padding:8px 14px;font-size:12.5px;font-weight:700}
+#px-fcrumb button{margin-left:auto;background:rgba(255,255,255,.18);color:#fff;border:none;width:30px;height:30px;border-radius:6px;font-size:16px;font-weight:800;cursor:pointer}
+#px-fbody{flex:1 1 auto;display:flex;overflow:hidden;min-height:0}
+#px-fleft{flex:0 0 40%;border-right:1px solid var(--ds-stroke);position:relative;background:var(--ds-surface-alt);display:flex;flex-direction:column;min-width:0}
+#px-fscroll{flex:1 1 auto;overflow:auto;padding:12px;display:flex;align-items:center;justify-content:center}
+#px-fcanvas{position:relative;background:#fff;border-radius:8px;border:1px solid var(--ds-stroke);width:100%}
+#px-fcanvas img{display:block;width:100%;border-radius:8px}
+#px-fcanvas svg{position:absolute;inset:0;width:100%;height:100%;border-radius:8px}
+#px-ftablewrap{flex:1 1 auto;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+#px-ftools{flex:0 0 auto;display:flex;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--ds-stroke);flex-wrap:wrap}
+#px-subwrap{display:flex;gap:5px;overflow-x:auto;flex:1 1 auto}
+.px-schip{border:1px solid var(--ds-stroke);background:var(--ds-surface-alt);color:var(--ds-ink);font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.px-schip.on{background:var(--hero-fill-accent,#1769E0);color:#fff;border-color:var(--hero-fill-accent,#1769E0)}
+#px-tscroll{flex:1 1 auto;overflow:auto}
+.px-tbl{border-collapse:collapse;width:100%;font-size:12.5px}
+.px-tbl thead th{position:sticky;top:0;background:var(--ds-surface-alt);z-index:3;text-align:left;font-size:11px;letter-spacing:.6px;color:var(--ds-muted);padding:7px 10px;border-bottom:1px solid var(--ds-stroke);white-space:nowrap}
+.px-tbl thead td{position:sticky;top:29px;background:var(--ds-surface);z-index:3;padding:4px 6px 7px;border-bottom:1px solid var(--ds-stroke)}
+.px-tbl thead input,.px-tbl thead select{width:100%;min-width:64px;font-size:12px;font-weight:600;padding:5px 7px;border:1px solid var(--ds-stroke);border-radius:6px;background:var(--ds-surface);color:var(--ds-ink)}
+.px-tbl tbody tr{cursor:pointer;border-bottom:1px solid var(--ds-stroke)}
+.px-tbl tbody tr:hover{background:var(--ds-surface-alt)}
+.px-tbl tbody tr.sel{background:var(--ds-accent-tint)}
+.px-tbl tbody tr.emph{background:var(--ds-amber-tint)}
+.px-tbl tbody td{padding:7px 10px;white-space:nowrap;vertical-align:top}
+.px-tbl td.desc{white-space:normal;min-width:150px}
+.px-tbl td a{color:var(--ds-accent);font-weight:700;text-decoration:none;font-family:Consolas,monospace;font-size:12px}
+.px-tbl td a:hover{text-decoration:underline}
+.px-stok{font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:4px;display:inline-block}
+.px-stok.ok{background:var(--ds-green-tint);color:var(--ds-green)}
+.px-stok.no{background:var(--ds-red-tint);color:var(--ds-red)}
+#px-fstat{flex:0 0 auto;border-top:1px solid var(--ds-stroke);padding:7px 12px;font-size:12px;color:var(--ds-muted);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+
+/* Model Picker Drawer */
+#px-mmask{position:fixed;inset:0;background:rgba(15,23,42,.52);z-index:1200;display:none;align-items:center;justify-content:center;padding:16px}
+#px-mmask.open{display:flex}
+#px-mcard{width:min(920px,100%);height:min(84vh,780px);max-height:88vh;background:var(--ds-surface);border:1px solid var(--ds-stroke);border-radius:10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.38)}
+#px-mhead{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--ds-stroke);flex-wrap:wrap}
+#px-mhead input{flex:1 1 220px;min-height:38px;padding:6px 12px;border:1px solid var(--ds-stroke);border-radius:6px;background:var(--ds-surface-alt);color:var(--ds-ink);font-size:13.5px;font-weight:600}
+#px-mseg{flex:0 0 auto;display:flex;gap:6px;padding:9px 16px;border-bottom:1px solid var(--ds-stroke);overflow-x:auto;flex-wrap:wrap;background:var(--ds-surface-alt)}
+#px-mgrid{flex:1 1 0;min-height:0;overflow-y:auto;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));grid-auto-rows:max-content;align-content:start;gap:12px}
+.px-mitem{min-height:170px;border:1px solid var(--ds-stroke);border-radius:8px;background:var(--ds-surface);cursor:pointer;overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
+.px-mitem:hover,.px-mitem.on{border-color:var(--ds-accent);transform:translateY(-1px)}
+.px-mitem .px-mthumb{flex:0 0 108px;height:108px;background:#fff;display:flex;align-items:center;justify-content:center;padding:6px;border-bottom:1px solid var(--ds-stroke)}
+.px-mitem .px-mthumb img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.px-mitem .px-minfo{padding:8px 10px;flex:1 1 auto}
+.px-mitem .px-mtitle{font-size:13px;font-weight:800;color:var(--ds-ink);line-height:1.25}
+.px-mitem .px-mmeta{font-size:11.5px;color:var(--ds-muted);margin-top:3px;line-height:1.3}
+
+/* EPC Part Detail Modal */
+#px-pmask{position:fixed;inset:0;background:rgba(15,23,42,.52);z-index:1250;display:none;align-items:center;justify-content:center;padding:16px}
+#px-pmask.open{display:flex}
+#px-pcard{width:min(740px,100%);max-height:90vh;background:var(--ds-surface);border:1px solid var(--ds-stroke);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.38)}
+#px-phead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--ds-stroke)}
+#px-phead .pnbig{font-family:Consolas,monospace;font-size:16px;font-weight:800;color:var(--ds-ink)}
+#px-phead .pdsub{font-size:12.5px;color:var(--ds-muted);font-weight:600}
+#px-pacts{display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid var(--ds-stroke);background:var(--ds-surface-alt);flex-wrap:wrap}
+#px-pfields{display:grid;grid-template-columns:160px 1fr;border-bottom:1px solid var(--ds-stroke)}
+#px-pfields>div{padding:7px 14px;font-size:12.5px;border-bottom:1px solid var(--ds-stroke)}
+#px-pfields>div:nth-child(odd){font-weight:700;color:var(--ds-muted);font-size:11.5px;background:var(--ds-surface-alt);border-right:1px solid var(--ds-stroke)}
+#px-pfields>div:nth-child(even){font-weight:700;color:var(--ds-ink)}
+#px-pusedhead{display:flex;align-items:center;gap:10px;padding:8px 16px 6px}
+#px-pusedhead h4{font-size:11.5px;letter-spacing:.8px;color:var(--ds-muted)}
+#px-pusedhead input{margin-left:auto;font-size:12px;padding:5px 9px;width:180px;border:1px solid var(--ds-stroke);border-radius:6px;background:var(--ds-surface);color:var(--ds-ink)}
+#px-pused{flex:1 1 auto;overflow:auto}
+
+@media (max-width:900px){
+  .px-shell{height:auto;min-height:calc(100vh - 56px);overflow:visible}
+  .px-main{min-height:72vh}
+  #px-vbody,#px-fbody{flex-direction:column}
+  #px-vwrap{flex:0 0 44vh}
+  #px-vlegend{border-left:none;border-top:1px solid var(--ds-stroke)}
+  #px-fleft{flex:0 0 32vh;border-right:none;border-bottom:1px solid var(--ds-stroke)}
+  .px-zlabel.col{font-size:11px;padding:4px 7px}
+}
+</style>
+
+<div id="view-partsexplorer" style="display:none">
+  <div class="px-shell">
+    <div class="px-bar">
+      <button type="button" class="px-btn sm" onclick="goHome()">← Home</button>
+      <div class="px-title"><span class="px-mark">HERO</span> PARTS EXPLORER</div>
+      <button type="button" class="px-picker-btn" id="px-pick-btn" title="Choose any of 99 Hero bikes or scooters">
+        <span class="px-pmodel" id="px-pick-label">Loading models…</span>
+        <span class="px-pchev">▼</span>
+      </button>
+      <div class="px-variants" id="px-variants"></div>
+      <div class="px-tabs">
+        <button type="button" class="px-tab on" id="px-tab-home">REAL BIKE</button>
+        <button type="button" class="px-tab" id="px-tab-views">FIGURES</button>
+      </div>
+    </div>
+    <div id="px-refnote" class="px-refnote"></div>
+
+    <div class="px-main">
+      <div id="px-stage-home">
+        <div id="px-rig">
+          <div class="px-plinth"></div>
+          <div id="px-hint">Hover any assembly on the bike to highlight, or press Explode View.</div>
+          <div id="px-bikebox"><img id="px-baseimg" alt="Hero vehicle studio photo"></div>
+          <svg id="px-xlines"></svg>
+          <div id="px-tools">
+            <button type="button" class="px-btn pri" id="px-btn-explode">EXPLODE VIEW</button>
+            <button type="button" class="px-btn" id="px-btn-allparts">ALL MODEL PARTS</button>
+          </div>
+        </div>
+        <div id="px-rail"></div>
+        <div id="px-zmenu"><div id="px-zmenucard"></div></div>
+      </div>
+
+      <div id="px-stage-views">
+        <div id="px-vtabs"></div>
+        <div id="px-vbody">
+          <div id="px-vwrap">
+            <div id="px-vzoom"><button type="button" id="px-vzi">+</button><button type="button" id="px-vzo">−</button><button type="button" id="px-vzr">⤾</button></div>
+            <div id="px-vscroll"><div id="px-vimgbox"></div></div>
+          </div>
+          <div id="px-vlegend"></div>
+        </div>
+      </div>
+
+      <div id="px-fig">
+        <div id="px-fcrumb">
+          <span>HERO</span><span>/</span><span id="px-fc-model"></span><span>/</span>
+          <span id="px-fc-cat"></span><span id="px-fc-n" style="opacity:.82;font-weight:600"></span>
+          <button type="button" id="px-fclose">×</button>
+        </div>
+        <div id="px-fbody">
+          <div id="px-fleft">
+            <div id="px-fscroll"><div id="px-fcanvas"><img id="px-fimg" alt=""><svg id="px-fmask"></svg></div></div>
+          </div>
+          <div id="px-ftablewrap">
+            <div id="px-ftools">
+              <div id="px-subwrap"></div>
+              <button type="button" class="px-btn sm pri" id="px-btn-checksel" style="display:none">Check Selected Stock</button>
+            </div>
+            <div id="px-tscroll"><table class="px-tbl" id="px-ptable"><thead></thead><tbody></tbody></table></div>
+            <div id="px-fstat"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="px-foot" id="px-foot"></div>
+  </div>
+</div>
+
+<div id="px-mmask">
+  <div id="px-mcard">
+    <div id="px-mhead">
+      <strong style="font-size:14px">Choose Hero Model (99 Models)</strong>
+      <input type="text" id="px-msearch" placeholder="Search Splendor, HF Deluxe, Destini, Xtreme, XPulse, Pleasure…">
+      <button type="button" class="px-btn sm" id="px-mclose">Close</button>
+    </div>
+    <div id="px-mseg"></div>
+    <div id="px-mgrid"></div>
+  </div>
+</div>
+
+<div id="px-pmask">
+  <div id="px-pcard">
+    <div id="px-phead">
+      <div><div class="pnbig" id="px-ppn"></div><div class="pdsub" id="px-ppd"></div></div>
+      <button type="button" class="px-btn sm" id="px-pclose" style="margin-left:auto">×</button>
+    </div>
+    <div id="px-pacts">
+      <button type="button" class="px-btn sm pri" id="px-p-allindia">🔎 Find All-India Dealers</button>
+      <button type="button" class="px-btn sm" id="px-p-copy">📋 Copy Part No</button>
+      <span id="px-p-livestk" style="margin-left:auto;font-size:12px;font-weight:700;color:var(--ds-muted)"></span>
+    </div>
+    <div id="px-pfields"></div>
+    <div id="px-pusedhead"><h4 id="px-pusedtitle">USED ON MODELS</h4><input id="px-pusedq" placeholder="Filter model…"></div>
+    <div id="px-pused"><table class="px-tbl"><thead><tr><th>MODEL</th><th>MRP (INR)</th><th>STOCK</th></tr></thead><tbody id="px-pusedbody"></tbody></table></div>
+  </div>
+</div>
+<!-- PARTS-EXPLORER:VIEW END -->
+
 <div id="view-partfinder" style="display:none">
   <div class="wrap">
     <div class="hu-topbar">
@@ -6399,6 +6677,7 @@ window.addEventListener('offline',function(){ INS5.online=false; i5Head(); });
           📦 Upload Daily Stock
           <input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="pfHandleStockFile(this)">
         </label>
+        <button class="hu-actbtn" style="background:#1769E0" onclick="pxOpenForModel(document.getElementById('pf-t-model')&&document.getElementById('pf-t-model').value||'')">🏍️ Exploded View</button>
         <button class="hu-actbtn" style="background:#475569" onclick="pfBoot()">↻ Refresh</button>
       </div>
     </div>
@@ -8399,7 +8678,7 @@ function showView(name){
       if(_y>0) INS3._scroll=_y;
     }
   }catch(e){}
-  ['login','home','gate','estimate','master','control','holdup','billing','gateout','partfinder','partscan','insurance','insboard','targets','ceotest','vehicles','wiring']   /* R141: the CEO's Testing screen */.forEach(v=>{
+  ['login','home','gate','estimate','master','control','holdup','billing','gateout','partfinder','partsexplorer','partscan','insurance','insboard','targets','ceotest','vehicles','wiring']   /* R141: the CEO's Testing screen */.forEach(v=>{
     const el = document.getElementById('view-'+v);
     if(el) el.style.display = (v===name) ? 'block' : 'none';
   });
@@ -8660,6 +8939,7 @@ function openModule(id){
   if(id==='holdup'){ huBoot(); try{ paBoot(); }catch(e){} }
   if(id==='billing') blBoot();
   if(id==='partfinder') pfBoot();
+  if(id==='partsexplorer' && typeof pxBoot==='function') pxBoot();
   if(id==='gateout') goBoot();
   if(id==='partscan' && typeof psBootMod==='function') psBootMod();
   /* R63: the Renewal Workbench (ins4) is the Insurance CRM. The R22 and R23
@@ -16446,6 +16726,7 @@ function showEstimatePreview(est, reg, name, mob){
       {key:'Targets',id:'targets',ic:'🎯',tt:isSA?'My Targets':'Targets',dd:'Target vs achievement — labour, parts and ratio, month by month, without GST.',c:'#0f766e',bg:'#f0fdfa',live:true,force:isSA||isTopMgmtUser()||isPartsPerson()},   /* R139: parts person too */
       {key:'BillingComparison',id:'billing',ic:'₹',tt:isSA?'My Estimates & Billing':'Estimates & Billing',dd:isSA?'All your estimates, actual billing done and your deviation %.':'All estimates of all dates + actual DMS billing comparison & deviation %.',c:'#7c3aed',bg:'#f5f3ff',live:true,force:isSA||isTopMgmtUser()},
       {key:'PartFinder',id:'partfinder',ic:'🔎',tt:'All-India Part Finder',dd:'Find any part across all Hero dealers. Nearest-first — tell the customer with confidence.',c:'#0891b2',bg:'#ecfeff',live:true,force:true},
+      {key:'PartsExplorer',id:'partsexplorer',ic:'🏍️',tt:'Bike Parts Explorer (Exploded View)',dd:'Explode any Hero bike or scooter on its real photo — assemblies, part nos, MRP & live stock.',c:'#1769e0',bg:'#eff6ff',live:true,force:true},
       {key:'PartsDesk',id:'partsdesk',ic:'📦',tt:'Parts Desk',dd:'Parts-pending vehicles from Holdup — status, ETA & requisition photos.',c:'#0891b2',bg:'#ecfeff',live:true,force:isPartsPerson()},
       {key:'PartsScanner',id:'partscan',ic:'📷',tt:'Parts Scanner',dd:'Scan any part sticker — part no, price, barcode auto-read. No sticker? AI identifies the part.',c:'#b45309',bg:'#fffbeb',live:true,force:isPartsPerson()||isTopMgmtUser()},
       {key:'InsuranceCRM',id:'insurance',ic:'🛡',tt:'Insurance Renewals',dd:'Renewal worklist by expiry — call, WhatsApp, HOT/WARM/COLD, scripts in English/Hindi/Marathi.',c:'#0e7490',bg:'#ecfeff',live:true,force:isInsuranceUser()||isTopMgmtUser()},
@@ -36925,6 +37206,7 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
     targets:{s:'Targets',l:'See target against work done, month by month.',w:'Advisors, parts staff, WM, GM and CEO'},
     billing:{s:'Estimates & Billing',l:'Compare estimates with the actual bill.',w:'Advisors, parts staff, WM, GM and CEO'},
     partfinder:{s:'Part Finder',l:'Find a part at any Hero dealer.',w:'Every login except the gate'},
+    partsexplorer:{s:'Parts Explorer',l:'Explode any Hero bike or scooter to inspect every assembly, part number, MRP and live stock.',w:'Every login except the gate'},
     partsdesk:{s:'Parts Desk',l:'See vehicles that wait for parts.',w:'Parts staff, and logins given Parts Desk'},
     partscan:{s:'Parts Scanner',l:'Scan a part sticker to read its number and price.',w:'Parts staff, WM, GM and CEO'},
     insurance:{s:'Insurance Renewals',l:'Call customers whose insurance is due.',w:'Insurance staff, WM, GM and CEO'},
@@ -37307,4 +37589,923 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
 })();
 </script>
 <!-- ONE-HOME:CODE END -->
+
+<!-- PARTS-EXPLORER:SCRIPT START -->
+<script id="px-script">
+(function(){
+  'use strict';
+  var ASSET_BASE = (window.HERO_PX_BASE || 'https://tiwfuwfzjxcsbrifcdpu.supabase.co/storage/v1/object/public/hero-parts-explorer').replace(/\/+$/, '');
+  var STATE = {
+    booted: false,
+    manifest: null,
+    partIndex: null,
+    modelCache: {},
+    treeCache: {},
+    curSlug: null,
+    curModel: null,
+    curData: null,
+    exploded: false,
+    curView: 'left',
+    selN: null,
+    vZoom: 1,
+    emph: new Set(),
+    curCat: null,
+    curSub: 'All',
+    fPN: '',
+    fDesc: '',
+    fStock: 'All',
+    selParts: new Set(),
+    railExpanded: false,
+    segFilter: 'All',
+    activePartPn: null,
+    stockDate: ''
+  };
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function inr(v){ return (v==null||v===''||isNaN(Number(v))) ? '—' : '₹'+Number(v).toLocaleString('en-IN',{maximumFractionDigits:0}); }
+  function assetUrl(rel){ return ASSET_BASE + '/' + String(rel||'').replace(/^\/+/, ''); }
+
+  function fetchJson(rel){
+    return fetch(assetUrl(rel), {cache:'default'}).then(function(r){
+      if(!r.ok) throw new Error('HTTP '+r.status+' for '+rel);
+      return r.json();
+    });
+  }
+
+  /* Helper: true only when Supabase is enabled AND the staff user has an active session token */
+  function hasLiveSbSession(){
+    try{
+      return (typeof SB_ON !== 'undefined' && SB_ON) &&
+             typeof window.sbTokens === 'function' && !!window.sbTokens().at;
+    }catch(e){ return false; }
+  }
+
+  /* Load live billed parts for a specific model from Supabase model_part_tree (authenticated),
+     with clean full-category fallback from part_index.json if offline/unauthenticated. */
+  function loadModelTree(modelName){
+    if(STATE.treeCache[modelName]) return Promise.resolve(STATE.treeCache[modelName]);
+    var sbOk = (typeof window.sbFetch === 'function' && hasLiveSbSession());
+    var p = sbOk
+      ? window.sbFetch('/rest/v1/model_part_tree?select=part_no,description,category,sub_category,mrp,stock,linked_labour,times_used&model=eq.'+encodeURIComponent(modelName)+'&limit=1000')
+          .then(function(res){ return res && res.ok ? res.json() : []; })
+          .then(function(rows){
+            if(!Array.isArray(rows) || !rows.length) return buildTreeFromIndex(modelName);
+            var cats = {};
+            for(var i=0;i<rows.length;i++){
+              var r = rows[i];
+              var c = (r.category||'Other').trim() || 'Other';
+              var sc = (r.sub_category||'General').trim() || 'General';
+              if(!cats[c]) cats[c] = {};
+              if(!cats[c][sc]) cats[c][sc] = [];
+              var pn = String(r.part_no||'').trim().toUpperCase();
+              var idx = STATE.partIndex && STATE.partIndex[pn];
+              var stk = idx && typeof idx.s === 'number' ? idx.s : Number(r.stock||0);
+              cats[c][sc].push({pn:pn, desc:r.description||'', mrp:r.mrp!=null?Number(r.mrp):null, stock:stk, labour:r.linked_labour||'', used:Number(r.times_used||0)});
+            }
+            return cats;
+          }).catch(function(){ return buildTreeFromIndex(modelName); })
+      : Promise.resolve(buildTreeFromIndex(modelName));
+    return p.then(function(cats){ STATE.treeCache[modelName] = cats; return cats; });
+  }
+
+  function buildTreeFromIndex(modelName){
+    var cats = {};
+    var pi = STATE.partIndex || {};
+    var keys = Object.keys(pi);
+    for(var i=0;i<keys.length;i++){
+      var pn = keys[i], e = pi[pn], ms = e.m || [];
+      for(var j=0;j<ms.length;j++){
+        if(ms[j][0] === modelName){
+          var c = (e.c || 'Other').trim() || 'Other';
+          var sc = (e.sc || 'General').trim() || 'General';
+          if(!cats[c]) cats[c] = {};
+          if(!cats[c][sc]) cats[c][sc] = [];
+          cats[c][sc].push({pn:pn, desc:e.d||'', mrp:ms[j][1], stock:ms[j][2]||0, labour:e.l||'', used:Number(e.u||1)});
+          break;
+        }
+      }
+    }
+    return cats;
+  }
+
+  function catsNow(){ return STATE.treeCache[STATE.curModel] || {}; }
+  function catStats(){
+    var cs = catsNow(), out = [];
+    Object.keys(cs).forEach(function(c){
+      var n=0, st=0, used=0, subs=cs[c];
+      Object.keys(subs).forEach(function(sc){
+        subs[sc].forEach(function(p){ n++; if(p.stock>0) st++; used += (p.used||0); });
+      });
+      out.push({cat:c, n:n, st:st, used:used});
+    });
+    return out.sort(function(a,b){ return b.used - a.used; });
+  }
+
+  function findPartInModel(pn){
+    var cs = catsNow();
+    var cks = Object.keys(cs);
+    for(var i=0;i<cks.length;i++){
+      var subs = cs[cks[i]], sks = Object.keys(subs);
+      for(var j=0;j<sks.length;j++){
+        var ps = subs[sks[j]];
+        for(var k=0;k<ps.length;k++){
+          if(ps[k].pn === pn) return Object.assign({cat:cks[i], sub:sks[j]}, ps[k]);
+        }
+      }
+    }
+    var e = STATE.partIndex && STATE.partIndex[pn];
+    if(e){
+      var mrp = null, stk = e.s || 0;
+      if(e.m && e.m.length){
+        for(var q=0;q<e.m.length;q++){
+          if(e.m[q][0]===STATE.curModel){ mrp=e.m[q][1]; stk=e.m[q][2]; break; }
+        }
+        if(mrp==null) mrp = e.m[0][1];
+      }
+      return {pn:pn, desc:e.d||'', mrp:mrp, stock:stk, labour:'', used:0, cat:'', sub:''};
+    }
+    return null;
+  }
+
+  /* ================= Boot & Model Loading ================= */
+  window.pxBoot = function(optModel){
+    if(STATE.booted){
+      if(optModel) selectByModelName(optModel);
+      else setTimeout(placeZones, 40);
+      return;
+    }
+    STATE.booted = true;
+    wireEventsOnce();
+    $('px-hint').textContent = 'Loading Hero Parts Explorer catalogue…';
+    Promise.all([
+      fetchJson('manifest.json'),
+      fetchJson('part_index.json')
+    ]).then(function(res){
+      STATE.manifest = res[0];
+      STATE.partIndex = res[1];
+      STATE.stockDate = (res[0] && res[0].stockSnapshotAt) || '';
+      if(typeof window.sbRpc === 'function' && hasLiveSbSession()){
+        window.sbRpc('hero_mp_status', {}).then(function(st){
+          if(st && st.stockDate) STATE.stockDate = st.stockDate;
+        }).catch(function(){});
+      }
+      var initModel = optModel || 'SPLENDOR PLUS XTEC';
+      selectByModelName(initModel);
+    }).catch(function(err){
+      $('px-hint').textContent = 'Could not load Parts Explorer assets: ' + (err && err.message || err);
+    });
+  };
+
+  window.pxOpenForModel = function(modelName){
+    if(typeof window.openModule === 'function') window.openModule('partsexplorer');
+    if(STATE.booted && STATE.manifest){ selectByModelName(modelName); }
+    else { STATE.pendingModel = modelName; window.pxBoot(modelName); }
+  };
+
+  function selectByModelName(name){
+    if(!STATE.manifest) return;
+    var up = String(name||'').trim().toUpperCase();
+    var slug = STATE.manifest.modelToSlug[up];
+    if(!slug){
+      var allM = Object.keys(STATE.manifest.modelToSlug);
+      for(var i=0;i<allM.length;i++){
+        if(allM[i].indexOf(up) >= 0 || up.indexOf(allM[i]) >= 0){ slug = STATE.manifest.modelToSlug[allM[i]]; up = allM[i]; break; }
+      }
+    }
+    if(!slug && STATE.manifest.visuals.length){
+      slug = STATE.manifest.visuals[0].slug;
+      up = STATE.manifest.visuals[0].models[0];
+    }
+    loadVisual(slug, up);
+  }
+
+  function loadVisual(slug, modelName){
+    STATE.curSlug = slug;
+    STATE.exploded = false;
+    STATE.railExpanded = false;
+    $('px-fig').classList.remove('open');
+    $('px-zmenu').classList.remove('open');
+    $('px-hint').textContent = 'Loading vehicle diagram & parts…';
+    var pData = STATE.modelCache[slug]
+      ? Promise.resolve(STATE.modelCache[slug])
+      : fetchJson('models/'+slug+'.json').then(function(d){ STATE.modelCache[slug]=d; return d; });
+    pData.then(function(data){
+      STATE.curData = data;
+      STATE.curModel = (modelName && data.models.indexOf(modelName)>=0) ? modelName : data.models[0];
+      return loadModelTree(STATE.curModel);
+    }).then(function(){
+      renderModelHeader();
+      showStage('home');
+      var img = $('px-baseimg');
+      var targetUrl = assetUrl(STATE.curData.photo.full);
+      img.dataset.slug = '';
+      img.onload = function(){ img.dataset.slug = slug; placeZones(); };
+      if(img.src === targetUrl && img.complete && img.naturalWidth > 0){
+        img.dataset.slug = slug;
+        placeZones();
+      } else {
+        img.src = targetUrl;
+      }
+      buildRail();
+      buildFooter();
+    }).catch(function(err){
+      $('px-hint').textContent = 'Failed loading model: ' + (err && err.message || err);
+    });
+  }
+
+  function renderModelHeader(){
+    var d = STATE.curData;
+    $('px-pick-label').textContent = d.title + ' (' + d.segment + ')';
+    var rn = $('px-refnote');
+    if(d.isReferenceVisual && d.referenceNote){
+      rn.textContent = 'Reference Visual: ' + d.referenceNote;
+      rn.classList.add('show');
+    } else {
+      rn.textContent = '';
+      rn.classList.remove('show');
+    }
+    var box = $('px-variants');
+    box.innerHTML = '';
+    d.models.forEach(function(m){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'px-vchip' + (m === STATE.curModel ? ' on' : '');
+      b.textContent = m;
+      b.onclick = function(){
+        STATE.curModel = m;
+        loadModelTree(m).then(function(){
+          renderModelHeader();
+          buildRail();
+          buildFooter();
+          placeZones();
+        });
+      };
+      box.appendChild(b);
+    });
+  }
+
+  function showStage(which){
+    var isHome = (which === 'home');
+    $('px-tab-home').classList.toggle('on', isHome);
+    $('px-tab-views').classList.toggle('on', !isHome);
+    $('px-stage-home').style.display = isHome ? 'flex' : 'none';
+    $('px-stage-views').style.display = isHome ? 'none' : 'flex';
+    if(isHome){ setTimeout(placeZones, 20); }
+    else {
+      var vks = Object.keys((STATE.curData && STATE.curData.views) || {});
+      if(!STATE.curData.views[STATE.curView]){
+        STATE.curView = vks.indexOf('left')>=0 ? 'left' : (vks[0]||'');
+      }
+      buildViewTabs();
+      buildView();
+    }
+  }
+
+  /* ================= Real Bike Explode & Compress Engine ================= */
+  function clipOf(z){ return 'polygon('+z.poly.map(function(p){ return (p[0]*100)+'% '+(p[1]*100)+'%'; }).join(',')+')'; }
+  function zoneCenter(z){
+    var xs = z.poly.map(function(p){ return p[0]; }), ys = z.poly.map(function(p){ return p[1]; });
+    return [(Math.min.apply(null,xs)+Math.max.apply(null,xs))/2, (Math.min.apply(null,ys)+Math.max.apply(null,ys))/2];
+  }
+  function bikeOrigin(){
+    var bb = $('px-bikebox').getBoundingClientRect(), rr = $('px-rig').getBoundingClientRect();
+    return [bb.left - rr.left, bb.top - rr.top, bb.width, bb.height];
+  }
+
+  function placeZones(){
+    var d = STATE.curData; if(!d) return;
+    var rig = $('px-rig'), box = $('px-bikebox');
+    var rw = rig.clientWidth, rh = rig.clientHeight;
+    if(rw < 80 || rh < 80){ requestAnimationFrame(placeZones); return; }
+    var pw = d.photo.w || 1200, ph = d.photo.h || 800;
+    var scale = rw < 640
+      ? Math.min((rw * 0.88) / pw, (rh * 0.62) / ph)
+      : ((rw < 1180 || rh < 680)
+          ? Math.min((rw * 0.48) / pw, (rh * 0.58) / ph)
+          : Math.min((rw * 0.56) / pw, (rh * 0.68) / ph));
+    box.style.width = Math.round(pw * scale) + 'px';
+    box.style.height = Math.round(ph * scale) + 'px';
+
+    box.querySelectorAll('.px-zone,.px-ztint,.px-zhit').forEach(function(e){ e.remove(); });
+    rig.querySelectorAll('.px-zlabel').forEach(function(e){ e.remove(); });
+
+    var stMap = {};
+    catStats().forEach(function(s){ stMap[s.cat] = s; });
+    var smallUrl = 'url("' + assetUrl(d.photo.small) + '")';
+
+    d.zones.forEach(function(z, i){
+      var hit = document.createElement('div'); hit.className = 'px-zhit'; hit.dataset.i = i; hit.style.clipPath = clipOf(z);
+      var tint = document.createElement('div'); tint.className = 'px-ztint'; tint.style.clipPath = clipOf(z);
+      var pc = document.createElement('div'); pc.className = 'px-zone'; pc.dataset.i = i;
+      pc.style.clipPath = clipOf(z); pc.style.backgroundImage = smallUrl;
+      var lb = document.createElement('div'); lb.className = 'px-zlabel'; lb.dataset.i = i;
+      var cnt = stMap[z.cat] ? stMap[z.cat].n : 0;
+      lb.innerHTML = esc(z.label) + '<small>' + esc(z.cat) + (cnt ? ' · ' + cnt + (cnt===1 ? ' part' : ' parts') : '') + '</small>';
+      lb.onclick = function(){ openZoneChooser(z, i); };
+
+      hit.onmouseenter = function(){
+        if(STATE.exploded) return;
+        hit.classList.add('zh-on'); pc.style.opacity = 1; tint.style.opacity = 1;
+        pc.style.transform = 'translate(0,-9px) scale(1.015)';
+        var o = bikeOrigin(), c = zoneCenter(z);
+        var topY = Math.min.apply(null, z.poly.map(function(p){ return p[1]; }));
+        lb.classList.remove('col');
+        lb.style.left = (o[0] + c[0] * o[2]) + 'px'; lb.style.right = 'auto';
+        lb.style.top = Math.max(38, o[1] + topY * o[3] - 8) + 'px';
+        lb.style.transform = 'translate(-50%,-100%)'; lb.style.transitionDelay = '0s'; lb.style.opacity = 1;
+      };
+      hit.onmouseleave = function(){
+        if(STATE.exploded) return;
+        hit.classList.remove('zh-on'); pc.style.opacity = 0; tint.style.opacity = 0;
+        pc.style.transform = 'none'; lb.style.opacity = 0;
+      };
+      hit.onclick = function(){
+        pc.style.opacity = 1;
+        pc.style.transform = 'translate('+(z.dx*0.35)+'px,'+(z.dy*0.35-6)+'px)';
+        setTimeout(function(){ openZoneChooser(z, i); }, 210);
+        setTimeout(function(){ if(!STATE.exploded){ pc.style.opacity=0; pc.style.transform='none'; } }, 600);
+      };
+      box.appendChild(tint); box.appendChild(pc); box.appendChild(hit);
+      rig.appendChild(lb);
+    });
+    applyExplode(true);
+  }
+
+  function applyExplode(instant){
+    var d = STATE.curData; if(!d) return;
+    var rig = $('px-rig'), box = $('px-bikebox'), xl = $('px-xlines');
+    box.classList.toggle('exploded', STATE.exploded);
+    var rw = rig.clientWidth, rh = rig.clientHeight;
+    var f = rw < 640
+      ? 0.52
+      : ((rw < 1180 || rh < 680)
+          ? Math.max(0.75, Math.min(rw / 1380, rh / 780) * 1.45)
+          : Math.max(0.9, Math.min(rw / 1380, 1) * 1.88));
+    var pl = rig.querySelector('.px-plinth');
+    if(pl) pl.style.opacity = STATE.exploded ? '0' : '1';
+    $('px-hint').style.opacity = (STATE.exploded && rh < 600) ? '0' : '1';
+    xl.setAttribute('viewBox', '0 0 '+rw+' '+rh);
+    xl.setAttribute('preserveAspectRatio', 'none');
+    xl.innerHTML = '';
+
+    var o = bikeOrigin();
+    var info = d.zones.map(function(z, i){
+      var c = zoneCenter(z);
+      return {i:i, ex:o[0]+c[0]*o[2]+z.dx*f, ey:o[1]+c[1]*o[3]+z.dy*f, left:z.dx < 0};
+    });
+
+    d.zones.forEach(function(z, i){
+      var pc = box.querySelector('.px-zone[data-i="'+i+'"]');
+      var hit = box.querySelector('.px-zhit[data-i="'+i+'"]');
+      var lb = rig.querySelector('.px-zlabel[data-i="'+i+'"]');
+      if(!pc) return;
+      pc.classList.remove('settled');
+      pc.classList.toggle('clickable', STATE.exploded);
+      hit.style.pointerEvents = STATE.exploded ? 'none' : 'auto';
+      if(STATE.exploded){
+        pc.style.willChange = 'transform';
+        pc.style.opacity = 1;
+        pc.style.transition = 'transform 1.35s cubic-bezier(.45,.05,.35,1) '+(i*45)+'ms, opacity .45s ease '+(i*45)+'ms';
+        pc.style.transform = 'translate('+(z.dx*f)+'px,'+(z.dy*f)+'px)';
+        clearTimeout(pc._st);
+        pc._st = setTimeout(function(){ if(STATE.exploded){ pc.classList.add('settled'); pc.style.willChange='auto'; } }, 1450+i*45);
+      } else {
+        pc.style.willChange = 'auto'; clearTimeout(pc._st);
+        pc.style.transition = instant ? 'none' : 'transform 1.05s cubic-bezier(.45,.05,.35,1) '+((d.zones.length-i)*35)+'ms, opacity .45s ease .25s';
+        pc.style.opacity = 0; pc.style.transform = 'none';
+        lb.style.transitionDelay = '0s'; lb.style.opacity = 0;
+      }
+    });
+
+    if(STATE.exploded){
+      [true, false].forEach(function(side){
+        var list = info.filter(function(x){ return x.left === side; }).sort(function(a,b){ return a.ey - b.ey; });
+        list.forEach(function(x, k){
+          var lb = rig.querySelector('.px-zlabel[data-i="'+x.i+'"]');
+          var y = rh * 0.14 + k * ((rh * 0.68) / Math.max(1, list.length - 1));
+          lb.classList.add('col');
+          lb.style.transform = 'none';
+          lb.style.left = side ? '12px' : 'auto';
+          lb.style.right = side ? 'auto' : '12px';
+          lb.style.top = (y - 14) + 'px';
+          lb.style.transitionDelay = '1.0s';
+          lb.style.opacity = 1;
+          var ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          ln.setAttribute('x1', side ? Math.min(185, rw*0.22) : Math.max(rw-185, rw*0.78));
+          ln.setAttribute('y1', y);
+          ln.setAttribute('x2', x.ex);
+          ln.setAttribute('y2', x.ey);
+          xl.appendChild(ln);
+        });
+      });
+      xl.classList.add('show');
+    } else {
+      xl.classList.remove('show');
+    }
+    $('px-btn-explode').textContent = STATE.exploded ? 'COMPRESS BIKE' : 'EXPLODE VIEW';
+    $('px-hint').textContent = STATE.exploded
+      ? 'Click any separated assembly or its label to inspect every part number & figure.'
+      : 'Hover any assembly on the real bike to lift it, or click Explode View.';
+  }
+
+  /* ================= Zone Chooser ================= */
+  function openZoneChooser(z, zoneIdx){
+    var d = STATE.curData;
+    var figs = (z.figs || []).filter(function(f){ return d.views && d.views[f[0]]; });
+    var st = catStats().find(function(x){ return x.cat === z.cat; });
+    var card = $('px-zmenucard');
+    var h = '<h4><span>'+esc(z.label.toUpperCase())+'</span><button type="button" class="px-btn sm" id="px-zmclose">×</button></h4>';
+    h += '<button type="button" class="px-zmbtn" data-cat="'+esc(z.cat)+'"><span>📦 All '+esc(z.cat)+' Parts ('+esc(STATE.curModel)+')</span><small>'+(st?st.n+' parts · '+st.st+' in stock':'Open table')+'</small></button>';
+    figs.forEach(function(f, idx){
+      var v = d.views[f[0]];
+      var mc = (v.callouts||[]).filter(function(c){ return !!c.pn; }).length;
+      h += '<button type="button" class="px-zmbtn" data-fi="'+idx+'"><span>📐 '+esc(f[2])+'</span><small>p.'+(v.page||'—')+' · '+mc+'/'+(v.callouts||[]).length+' parts</small></button>';
+    });
+    card.innerHTML = h;
+    $('px-zmclose').onclick = function(){ $('px-zmenu').classList.remove('open'); };
+    card.querySelector('[data-cat]').onclick = function(){
+      $('px-zmenu').classList.remove('open');
+      openCategoryScreen(z.cat, zoneIdx);
+    };
+    card.querySelectorAll('[data-fi]').forEach(function(b){
+      b.onclick = function(){
+        $('px-zmenu').classList.remove('open');
+        var f = figs[Number(b.dataset.fi)];
+        openFigureView(f[0], f[1]);
+      };
+    });
+    $('px-zmenu').classList.add('open');
+  }
+
+  /* ================= Billing Category Rail & EPC Parts Table ================= */
+  function buildRail(){
+    var rail = $('px-rail'); rail.innerHTML = '';
+    var st = catStats();
+    var show = STATE.railExpanded ? st : st.slice(0, 9);
+    show.forEach(function(s){
+      var el = document.createElement('div'); el.className = 'px-cat';
+      el.innerHTML = '<div class="cn">'+esc(s.cat)+'</div><div class="cc">'+s.n+' parts</div>'+
+        '<div class="cs '+(s.st>0?'ok':'no')+'"><i></i>'+(s.st>0?s.st+' in stock':'no stock')+'</div>';
+      el.onclick = function(){
+        var zi = (STATE.curData && STATE.curData.zones) ? STATE.curData.zones.findIndex(function(z){ return z.cat === s.cat; }) : -1;
+        openCategoryScreen(s.cat, zi);
+      };
+      rail.appendChild(el);
+    });
+    if(!STATE.railExpanded && st.length > 9){
+      var m = document.createElement('div'); m.className = 'px-cat';
+      m.innerHTML = '<div class="cn">+'+(st.length-9)+' more</div><div class="cc">All categories</div>';
+      m.onclick = function(){ STATE.railExpanded = true; buildRail(); };
+      rail.appendChild(m);
+    }
+  }
+
+  function openCategoryScreen(cat, zoneIdx){
+    STATE.curCat = cat; STATE.curSub = 'All'; STATE.fPN = ''; STATE.fDesc = ''; STATE.fStock = 'All'; STATE.selParts.clear();
+    $('px-fc-model').textContent = STATE.curModel;
+    $('px-fc-cat').textContent = cat === '__ALL__' ? 'ALL BILLED PARTS' : ('ASSEMBLY · ' + cat.toUpperCase());
+    $('px-fimg').src = assetUrl(STATE.curData.photo.small);
+    var svg = $('px-fmask');
+    svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none');
+    if(zoneIdx != null && zoneIdx >= 0 && STATE.curData.zones[zoneIdx]){
+      var z = STATE.curData.zones[zoneIdx];
+      var pts = z.poly.map(function(p){ return (p[0]*100)+','+(p[1]*100); }).join(' ');
+      svg.innerHTML = '<path d="M0,0 H100 V100 H0 Z M'+z.poly.map(function(p){ return (p[0]*100)+' '+(p[1]*100); }).join(' L ')+' Z" fill="rgba(244,246,251,.82)" fill-rule="evenodd"></path>'+
+        '<polygon points="'+pts+'" fill="none" stroke="#1769E0" stroke-width=".65"></polygon>';
+    } else {
+      svg.innerHTML = '';
+    }
+    buildCatSubchips();
+    buildCatTable();
+    $('px-fig').classList.add('open');
+  }
+
+  function buildCatSubchips(){
+    var box = $('px-subwrap'); box.innerHTML = '';
+    var subs = [];
+    if(STATE.curCat === '__ALL__'){
+      subs = Object.keys(catsNow()).sort();
+    } else {
+      subs = Object.keys(catsNow()[STATE.curCat] || {}).sort();
+    }
+    ['All'].concat(subs).forEach(function(s){
+      var b = document.createElement('button'); b.type = 'button';
+      b.className = 'px-schip' + (s === STATE.curSub ? ' on' : '');
+      b.textContent = s;
+      b.onclick = function(){ STATE.curSub = s; buildCatSubchips(); buildCatTableBody(); };
+      box.appendChild(b);
+    });
+  }
+
+  function currentCatRows(){
+    var cs = catsNow(), rows = [];
+    if(STATE.curCat === '__ALL__'){
+      Object.keys(cs).forEach(function(c){
+        if(STATE.curSub !== 'All' && c !== STATE.curSub) return;
+        Object.keys(cs[c]).forEach(function(sc){
+          cs[c][sc].forEach(function(p){ rows.push(Object.assign({cat:c, sub:sc}, p)); });
+        });
+      });
+    } else {
+      var subs = cs[STATE.curCat] || {};
+      Object.keys(subs).forEach(function(sc){
+        if(STATE.curSub !== 'All' && sc !== STATE.curSub) return;
+        subs[sc].forEach(function(p){ rows.push(Object.assign({cat:STATE.curCat, sub:sc}, p)); });
+      });
+    }
+    if(STATE.fPN) rows = rows.filter(function(p){ return p.pn.toUpperCase().indexOf(STATE.fPN) >= 0; });
+    if(STATE.fDesc) rows = rows.filter(function(p){ return p.desc.toUpperCase().indexOf(STATE.fDesc) >= 0; });
+    if(STATE.fStock === 'In') rows = rows.filter(function(p){ return p.stock > 0; });
+    if(STATE.fStock === 'No') rows = rows.filter(function(p){ return !(p.stock > 0); });
+    return rows.sort(function(a,b){ return (b.used||0) - (a.used||0); });
+  }
+
+  function buildCatTable(){
+    var th = $('px-ptable').querySelector('thead');
+    th.innerHTML = '<tr><th>PART NO</th><th>DESCRIPTION</th><th>MRP (INR)</th><th>STOCK</th><th>FITTED</th><th>SUB-CATEGORY</th></tr>'+
+      '<tr><td><input id="px-fpn" value="'+esc(STATE.fPN)+'" placeholder="Part no…"></td>'+
+      '<td><input id="px-fdesc" value="'+esc(STATE.fDesc)+'" placeholder="Description…"></td><td></td>'+
+      '<td><select id="px-fstk"><option value="All">All</option><option value="In">In stock</option><option value="No">NIL</option></select></td><td></td><td></td></tr>';
+    $('px-fpn').oninput = function(){ STATE.fPN = this.value.trim().toUpperCase(); buildCatTableBody(); };
+    $('px-fdesc').oninput = function(){ STATE.fDesc = this.value.trim().toUpperCase(); buildCatTableBody(); };
+    $('px-fstk').onchange = function(){ STATE.fStock = this.value; buildCatTableBody(); };
+    buildCatTableBody();
+  }
+
+  function buildCatTableBody(){
+    var rows = currentCatRows(), tb = $('px-ptable').querySelector('tbody');
+    tb.innerHTML = rows.map(function(p){
+      var sel = STATE.selParts.has(p.pn) ? ' class="sel"' : '';
+      return '<tr data-pn="'+esc(p.pn)+'"'+sel+'><td><a href="#" data-pn="'+esc(p.pn)+'">'+esc(p.pn)+'</a></td>'+
+        '<td class="desc">'+esc(p.desc)+(p.labour?'<div class="px-fnl">Labour: '+esc(p.labour)+'</div>':'')+'</td>'+
+        '<td>'+inr(p.mrp)+'</td>'+
+        '<td><span class="px-stok '+(p.stock>0?'ok':'no')+'">'+(p.stock>0?p.stock:'NIL')+'</span></td>'+
+        '<td>'+(p.used||0)+'×</td><td>'+esc(p.sub)+'</td></tr>';
+    }).join('');
+    tb.querySelectorAll('tr').forEach(function(tr){
+      tr.onclick = function(e){
+        if(e.target.closest('a')) return;
+        var pn = tr.dataset.pn;
+        if(STATE.selParts.has(pn)) STATE.selParts.delete(pn); else STATE.selParts.add(pn);
+        tr.classList.toggle('sel', STATE.selParts.has(pn));
+        updateSelBtn();
+      };
+    });
+    tb.querySelectorAll('a').forEach(function(a){
+      a.onclick = function(e){ e.preventDefault(); openPartCard(a.dataset.pn); };
+    });
+    var st = rows.filter(function(p){ return p.stock > 0; }).length;
+    $('px-fc-n').textContent = ' · ' + rows.length + ' parts';
+    $('px-fstat').innerHTML = '<span><b>'+rows.length+'</b> parts</span><span><b>'+st+'</b> in stock</span><span>Click any row to multi-select; click a Part No for full EPC card & live 4-branch stock.</span>';
+    updateSelBtn();
+  }
+
+  function updateSelBtn(){
+    var b = $('px-btn-checksel');
+    if(STATE.selParts.size > 0){
+      b.style.display = 'inline-block';
+      b.textContent = '🔎 Check '+STATE.selParts.size+' in Part Finder';
+    } else {
+      b.style.display = 'none';
+    }
+  }
+
+  /* ================= Official Manual EPC Figures & Callouts ================= */
+  function openFigureView(vkey, emph){
+    STATE.curView = vkey;
+    STATE.emph = new Set(emph || []);
+    STATE.selN = (emph && emph.length) ? emph[0] : null;
+    STATE.vZoom = 1;
+    showStage('views');
+  }
+
+  function buildViewTabs(){
+    var d = STATE.curData; if(!d) return;
+    var bar = $('px-vtabs'); bar.innerHTML = '';
+    var pref = ['dash','top','left','right','oil','aircl','batt','fuse','spark','chain','bfront','rbrake','ftsig','tsbulb','rtsig','seatlock','fuelfiller','lbodycover'];
+    var keys = Object.keys(d.views || {});
+    keys.sort(function(a,b){
+      var ia = pref.indexOf(a), ib = pref.indexOf(b);
+      return (ia<0?99:ia) - (ib<0?99:ib);
+    });
+    keys.forEach(function(vk){
+      var b = document.createElement('button'); b.type = 'button';
+      b.className = 'px-vtab' + (vk === STATE.curView ? ' on' : '');
+      var lbl = (d.views[vk].title || vk).split('—')[0].trim();
+      b.textContent = lbl;
+      b.onclick = function(){ STATE.curView = vk; STATE.selN = null; STATE.emph = new Set(); STATE.vZoom = 1; buildViewTabs(); buildView(); };
+      bar.appendChild(b);
+    });
+  }
+
+  var chipTimer = null;
+  function buildView(){
+    var d = STATE.curData; if(!d || !d.views[STATE.curView]) return;
+    var V = d.views[STATE.curView];
+    var sc = $('px-vscroll'), box = $('px-vimgbox');
+    var availW = sc.clientWidth;
+    if(availW < 60){ requestAnimationFrame(buildView); return; }
+    var base = Math.min(availW - 64, V.w || 1000);
+    window.__pxVBase = base;
+    box.innerHTML = '<img alt="" id="px-vimg" src="'+assetUrl(V.img)+'" style="width:'+Math.round(base*STATE.vZoom)+'px">';
+    var img = $('px-vimg');
+
+    function hideChips(){
+      clearTimeout(chipTimer);
+      chipTimer = setTimeout(function(){
+        box.querySelectorAll('.px-hotchip').forEach(function(ch){
+          if(!ch.dataset.stick && !ch.matches(':hover')) ch.remove();
+        });
+      }, 240);
+    }
+    function showChip(c, sx, sy, stick){
+      clearTimeout(chipTimer);
+      box.querySelectorAll('.px-hotchip').forEach(function(ch){ if(!ch.dataset.stick) ch.remove(); });
+      if(box.querySelector('.px-hotchip[data-n="'+c.n+'"]')) return;
+      var chip = document.createElement('div'); chip.className = 'px-hotchip';
+      chip.dataset.n = c.n; if(stick) chip.dataset.stick = '1';
+      chip.style.left = (c.x * sx) + 'px'; chip.style.top = (c.y * sy) + 'px';
+      var name = (V.legend && V.legend[String(c.n)]) || '';
+      chip.innerHTML = '<b>'+c.n+'</b>' + (c.pn ? '<a>'+esc(c.pn)+'</a><small>'+esc(name)+'</small>' : '<small>'+esc(name)+' · not in billed tree</small>');
+      var a = chip.querySelector('a');
+      if(a) a.onclick = function(e){ e.stopPropagation(); openPartCard(c.pn); };
+      chip.onmouseleave = hideChips;
+      box.appendChild(chip);
+    }
+    function placeHotspots(){
+      box.querySelectorAll('.px-hot,.px-hotchip').forEach(function(h){ h.remove(); });
+      var sx = img.clientWidth / (V.w || img.naturalWidth || 1);
+      var sy = img.clientHeight / (V.h || img.naturalHeight || 1);
+      (V.callouts || []).forEach(function(c){
+        var h = document.createElement('div');
+        h.className = 'px-hot' + (c.pn?' mapped':'') + (c.n===STATE.selN?' sel':'');
+        h.dataset.n = c.n;
+        h.style.left = (c.x * sx) + 'px'; h.style.top = (c.y * sy) + 'px';
+        h.onmouseenter = function(){ h.classList.add('hov'); showChip(c, sx, sy, false); };
+        h.onmouseleave = function(){ h.classList.remove('hov'); hideChips(); };
+        h.onclick = function(){
+          STATE.selN = (STATE.selN === c.n ? null : c.n);
+          buildView();
+          var row = document.querySelector('#px-vptable tr[data-n="'+c.n+'"]');
+          if(row) row.scrollIntoView({block:'nearest', behavior:'smooth'});
+        };
+        box.appendChild(h);
+        if(c.n === STATE.selN) showChip(c, sx, sy, true);
+      });
+    }
+    if(img.complete) placeHotspots(); else img.onload = placeHotspots;
+    window.__pxPlaceHotspots = placeHotspots;
+
+    var leg = $('px-vlegend');
+    var mappedCount = (V.callouts||[]).filter(function(c){ return !!c.pn; }).length;
+    var sorted = (V.callouts||[]).slice().sort(function(a,b){ return a.n - b.n; });
+    var rowsHtml = sorted.map(function(c){
+      var p = c.pn ? findPartInModel(c.pn) : null;
+      var name = ((V.legend && V.legend[String(c.n)]) || '').trim() || ('Ref #' + c.n);
+      var fnText = (V.fn && V.fn[String(c.n)]) || '';
+      var cls = c.n===STATE.selN ? 'sel' : (STATE.emph.has(c.n) ? 'emph' : '');
+      return '<tr data-n="'+c.n+'" class="'+cls+'">'+
+        '<td style="font-weight:800">'+c.n+'</td>'+
+        '<td>'+(c.pn?'<a href="#" data-pn="'+esc(c.pn)+'">'+esc(c.pn)+'</a>':'—')+'</td>'+
+        '<td class="desc">'+(p ? esc(p.desc)+' <span style="color:var(--ds-muted);font-size:11.5px">· '+esc(name)+'</span>'
+                               : esc(name)+' <span style="color:var(--ds-muted);font-size:11.5px">· not in billed tree</span>')+
+          (fnText ? '<div class="px-fnl">'+esc(fnText)+'</div>' : '')+'</td>'+
+        '<td>'+(p?inr(p.mrp):'—')+'</td>'+
+        '<td>'+(p?(p.stock>0?'<span class="px-stok ok">'+p.stock+'</span>':'<span class="px-stok no">NIL</span>'):'—')+'</td></tr>';
+    }).join('');
+
+    leg.innerHTML = '<h3>'+esc(V.title||STATE.curView)+' · MANUAL P.'+(V.page||'—')+' · '+mappedCount+' OF '+sorted.length+' REFS MAPPED</h3>'+
+      '<table class="px-tbl" id="px-vptable"><thead><tr><th>REF</th><th>PART NO</th><th>DESCRIPTION</th><th>MRP</th><th>STOCK</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>';
+
+    leg.querySelectorAll('tbody tr').forEach(function(tr){
+      var n = Number(tr.dataset.n);
+      tr.onmouseenter = function(){ var h = box.querySelector('.px-hot[data-n="'+n+'"]'); if(h) h.classList.add('hov'); };
+      tr.onmouseleave = function(){ var h = box.querySelector('.px-hot[data-n="'+n+'"]'); if(h) h.classList.remove('hov'); };
+      tr.onclick = function(e){
+        if(e.target.closest('a')) return;
+        STATE.selN = (STATE.selN === n ? null : n);
+        buildView();
+        var h = box.querySelector('.px-hot[data-n="'+n+'"]');
+        if(h) h.scrollIntoView({block:'nearest', behavior:'smooth'});
+      };
+    });
+    leg.querySelectorAll('tbody a').forEach(function(a){
+      a.onclick = function(e){ e.preventDefault(); openPartCard(a.dataset.pn); };
+    });
+  }
+
+  function setVZoom(nz){
+    STATE.vZoom = Math.max(0.6, Math.min(4, nz));
+    var img = $('px-vimg');
+    if(!img || !window.__pxVBase) return;
+    img.style.width = Math.round(window.__pxVBase * STATE.vZoom) + 'px';
+    if(window.__pxPlaceHotspots) window.__pxPlaceHotspots();
+  }
+
+  /* ================= EPC Part Detail Card + Live 4-Branch Stock ================= */
+  function openPartCard(pn){
+    STATE.activePartPn = pn;
+    var p = findPartInModel(pn) || {pn:pn, desc:'', mrp:null, stock:0, labour:'', used:0, sub:''};
+    var e = (STATE.partIndex && STATE.partIndex[pn]) || {d:p.desc, m:[]};
+    $('px-ppn').textContent = pn;
+    $('px-ppd').textContent = e.d || p.desc || 'Hero Genuine Part';
+    $('px-p-livestk').textContent = 'Checking live outlet stock…';
+
+    var brStr = '';
+    if(e.b && Object.keys(e.b).length){
+      brStr = Object.keys(e.b).map(function(k){ return k+': '+e.b[k]; }).join(' · ');
+    }
+    var fields = [
+      ['PART NO', pn],
+      ['DESCRIPTION', e.d || p.desc || '—'],
+      ['MRP (INR)', inr(p.mrp)],
+      ['OUR STOCK', (p.stock>0 ? p.stock+' pcs' : 'NIL') + (brStr ? ' ('+brStr+')' : '') + (STATE.stockDate ? ' · as on '+STATE.stockDate : '')],
+      ['LINKED LABOUR', p.labour || '—'],
+      ['FITTED ON MODEL', (p.used||0) + ' times ('+STATE.curModel+')'],
+      ['CATEGORY', (p.cat||'') + (p.sub ? ' / '+p.sub : '') || '—']
+    ];
+    $('px-pfields').innerHTML = fields.map(function(r){ return '<div>'+esc(r[0])+'</div><div>'+esc(r[1])+'</div>'; }).join('');
+
+    function drawUsed(q){
+      var ms = (e.m || []).filter(function(r){ return !q || String(r[0]).toUpperCase().indexOf(q) >= 0; });
+      $('px-pusedtitle').textContent = 'USED ON MODELS — ' + ms.length + ' of ' + (e.m||[]).length + ' Hero models';
+      $('px-pusedbody').innerHTML = ms.map(function(r){
+        return '<tr><td style="font-weight:700">'+esc(r[0])+'</td><td>'+inr(r[1])+'</td>'+
+          '<td>'+(r[2]>0?'<span class="px-stok ok">'+r[2]+'</span>':'<span class="px-stok no">NIL</span>')+'</td></tr>';
+      }).join('');
+    }
+    var qEl = $('px-pusedq'); qEl.value = '';
+    qEl.oninput = function(){ drawUsed(this.value.trim().toUpperCase()); };
+    drawUsed('');
+    $('px-pmask').classList.add('open');
+
+    /* Live 4-outlet stock RPC via Sehgal Hero Supabase */
+    if(typeof window.sbRpc === 'function' && hasLiveSbSession()){
+      window.sbRpc('hero_mp_stock', {p_pn: pn}).then(function(res){
+        if(STATE.activePartPn !== pn) return;
+        if(res && res.summary){
+          var qty = res.summary.totalQty || 0;
+          var outs = res.summary.outlets || 0;
+          $('px-p-livestk').textContent = qty > 0
+            ? ('Live: ' + qty + ' pcs across ' + outs + ' outlets (' + (res.stockDate||'today') + ')')
+            : ('Live: 0 stock at our outlets (' + (res.stockDate||'latest') + ')');
+          $('px-p-livestk').style.color = qty > 0 ? 'var(--ds-green)' : 'var(--ds-red)';
+        } else {
+          $('px-p-livestk').textContent = 'Live stock ready';
+        }
+      }).catch(function(){ $('px-p-livestk').textContent = 'Stored snapshot'; });
+    } else {
+      $('px-p-livestk').textContent = p.stock > 0 ? (p.stock + ' pcs (snapshot)') : 'NIL (snapshot)';
+    }
+  }
+
+  /* ================= Model Picker Modal ================= */
+  function openModelPicker(){
+    renderModelPicker();
+    $('px-mmask').classList.add('open');
+    setTimeout(function(){ $('px-msearch').focus(); }, 40);
+  }
+  function renderModelPicker(){
+    if(!STATE.manifest) return;
+    var segs = ['All', 'Commuter Bikes', 'Scooters', 'Executive & Sports', 'Adventure & 440cc', 'Electric & Heritage'];
+    var sb = $('px-mseg'); sb.innerHTML = '';
+    segs.forEach(function(s){
+      var b = document.createElement('button'); b.type = 'button';
+      b.className = 'px-vchip' + (STATE.segFilter === s ? ' on' : '');
+      b.textContent = s;
+      b.onclick = function(){ STATE.segFilter = s; renderModelPicker(); };
+      sb.appendChild(b);
+    });
+    var q = ($('px-msearch').value || '').trim().toUpperCase();
+    var list = STATE.manifest.visuals.filter(function(v){
+      if(STATE.segFilter !== 'All' && v.segment !== STATE.segFilter) return false;
+      if(!q) return true;
+      return v.title.toUpperCase().indexOf(q)>=0 || v.family.toUpperCase().indexOf(q)>=0 ||
+        v.models.some(function(m){ return m.toUpperCase().indexOf(q)>=0; });
+    });
+    var grid = $('px-mgrid');
+    grid.innerHTML = list.map(function(v){
+      var on = (v.slug === STATE.curSlug) ? ' on' : '';
+      return '<div class="px-mitem'+on+'" data-slug="'+esc(v.slug)+'">'+
+        '<div class="px-mthumb"><img loading="lazy" src="'+assetUrl(v.thumb)+'" alt="'+esc(v.title)+'"></div>'+
+        '<div class="px-minfo"><div class="px-mtitle">'+esc(v.title)+'</div>'+
+        '<div class="px-mmeta">'+v.models.length+' variant'+(v.models.length>1?'s':'')+' · '+v.partsCount+' parts · '+v.viewsCount+' figs</div></div></div>';
+    }).join('');
+    grid.querySelectorAll('.px-mitem').forEach(function(card){
+      card.onclick = function(){
+        $('px-mmask').classList.remove('open');
+        var sl = card.dataset.slug;
+        var vis = STATE.manifest.visuals.find(function(x){ return x.slug === sl; });
+        var targetModel = vis.models[0];
+        if(q){
+          var matchM = vis.models.find(function(m){ return m.toUpperCase().indexOf(q) >= 0; });
+          if(matchM) targetModel = matchM;
+        }
+        loadVisual(sl, targetModel);
+      };
+    });
+  }
+
+  function buildFooter(){
+    var st = catStats(), n = st.reduce(function(a,s){ return a+s.n; }, 0), stk = st.reduce(function(a,s){ return a+s.st; }, 0);
+    var d = STATE.curData || {}, mf = STATE.manifest || {};
+    $('px-foot').innerHTML = '<span><b>'+esc(STATE.curModel)+'</b> · '+n+' billed parts ('+stk+' in stock)</span>'+
+      '<span>'+((d.stats&&d.stats.views)||0)+' official figures · '+((d.stats&&d.stats.mapped)||0)+'/'+((d.stats&&d.stats.callouts)||0)+' refs mapped</span>'+
+      '<span>'+(mf.modelsCovered||99)+' Hero models · '+(mf.distinctParts||5190)+' parts where-used</span>'+
+      '<span style="margin-left:auto">Source: '+esc(d.manual||'Official Owner Manual')+'</span>';
+  }
+
+  function wireEventsOnce(){
+    $('px-pick-btn').onclick = openModelPicker;
+    $('px-mclose').onclick = function(){ $('px-mmask').classList.remove('open'); };
+    $('px-mmask').onclick = function(e){ if(e.target.id==='px-mmask') $('px-mmask').classList.remove('open'); };
+    $('px-msearch').oninput = renderModelPicker;
+    $('px-tab-home').onclick = function(){ showStage('home'); };
+    $('px-tab-views').onclick = function(){ showStage('views'); };
+    $('px-btn-explode').onclick = function(){ STATE.exploded = !STATE.exploded; applyExplode(false); };
+    $('px-btn-allparts').onclick = function(){ openCategoryScreen('__ALL__', -1); };
+    $('px-fclose').onclick = function(){ $('px-fig').classList.remove('open'); };
+    $('px-zmenu').onclick = function(e){ if(e.target.id==='px-zmenu') $('px-zmenu').classList.remove('open'); };
+    $('px-pclose').onclick = function(){ $('px-pmask').classList.remove('open'); };
+    $('px-pmask').onclick = function(e){ if(e.target.id==='px-pmask') $('px-pmask').classList.remove('open'); };
+
+    $('px-bikebox').addEventListener('click', function(e){
+      if(!STATE.exploded) return;
+      var t = e.target.closest('.px-zone');
+      if(t && t.dataset.i !== undefined && STATE.curData) openZoneChooser(STATE.curData.zones[Number(t.dataset.i)], Number(t.dataset.i));
+    });
+
+    $('px-vzi').onclick = function(){ setVZoom(STATE.vZoom + 0.45); };
+    $('px-vzo').onclick = function(){ setVZoom(STATE.vZoom - 0.45); };
+    $('px-vzr').onclick = function(){ setVZoom(1); };
+    $('px-vscroll').addEventListener('wheel', function(e){
+      if(!e.ctrlKey) return; e.preventDefault(); setVZoom(STATE.vZoom * (e.deltaY<0 ? 1.12 : 0.89));
+    }, {passive:false});
+
+    /* Touch pinch-zoom + single-finger pan on EPC figures */
+    (function(){
+      var box = $('px-vimgbox'), sc = $('px-vscroll'), pts = new Map(), pinch = null, pan = null;
+      box.style.touchAction = 'none';
+      box.addEventListener('pointerdown', function(e){
+        pts.set(e.pointerId, [e.clientX, e.clientY]);
+        if(pts.size === 2){
+          var vals = Array.from(pts.values());
+          pinch = {d: Math.hypot(vals[0][0]-vals[1][0], vals[0][1]-vals[1][1]), z: STATE.vZoom}; pan = null;
+        } else if(pts.size === 1){
+          pan = {x:e.clientX, y:e.clientY, sl:sc.scrollLeft, st:sc.scrollTop};
+        }
+      });
+      box.addEventListener('pointermove', function(e){
+        if(!pts.has(e.pointerId)) return;
+        pts.set(e.pointerId, [e.clientX, e.clientY]);
+        if(pts.size === 2 && pinch){
+          var vals = Array.from(pts.values()), dist = Math.hypot(vals[0][0]-vals[1][0], vals[0][1]-vals[1][1]);
+          if(dist > 10) setVZoom(pinch.z * (dist / pinch.d));
+        } else if(pts.size === 1 && pan){
+          sc.scrollLeft = pan.sl - (e.clientX - pan.x);
+          sc.scrollTop = pan.st - (e.clientY - pan.y);
+        }
+      });
+      function up(e){ pts.delete(e.pointerId); if(pts.size<2) pinch=null; if(!pts.size) pan=null; }
+      box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    })();
+
+    $('px-p-allindia').onclick = function(){
+      var pn = STATE.activePartPn; if(!pn) return;
+      $('px-pmask').classList.remove('open');
+      if(typeof window.openModule === 'function') window.openModule('partfinder');
+      var inp = $('pf-partno');
+      if(inp){ inp.value = pn; if(typeof window.pfSearch === 'function') window.pfSearch(); }
+    };
+    $('px-p-copy').onclick = function(){
+      var pn = STATE.activePartPn; if(!pn) return;
+      try{ navigator.clipboard.writeText(pn); $('px-p-copy').textContent = '✓ Copied'; setTimeout(function(){ $('px-p-copy').textContent = '📋 Copy Part No'; }, 1400); }catch(e){}
+    };
+    $('px-btn-checksel').onclick = function(){
+      var list = Array.from(STATE.selParts).slice(0, 20).join(', ');
+      if(!list) return;
+      $('px-fig').classList.remove('open');
+      if(typeof window.openModule === 'function') window.openModule('partfinder');
+      var inp = $('pf-partno');
+      if(inp){ inp.value = list; if(typeof window.pfSearch === 'function') window.pfSearch(); }
+    };
+
+    window.addEventListener('resize', function(){
+      var v = $('view-partsexplorer');
+      if(v && v.style.display !== 'none' && STATE.curData) placeZones();
+    });
+  }
+
+  /* Public API for test harness & cross-module integration */
+  window.HeroPartsExplorer = {
+    boot: window.pxBoot,
+    openModel: window.pxOpenForModel,
+    explode: function(on){ STATE.exploded = (on === undefined ? !STATE.exploded : !!on); applyExplode(false); },
+    state: function(){ return {slug:STATE.curSlug, model:STATE.curModel, exploded:STATE.exploded, view:STATE.curView, visuals:STATE.manifest?STATE.manifest.visualCount:0, modelsCovered:STATE.manifest?STATE.manifest.modelsCovered:0}; }
+  };
+})();
+</script>
+<!-- PARTS-EXPLORER:SCRIPT END -->
+
 </body></html>
