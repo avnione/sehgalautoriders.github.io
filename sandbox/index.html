@@ -6890,12 +6890,20 @@ window.addEventListener('offline',function(){ INS5.online=false; i5Head(); });
       <div id="pf-t-results" style="margin-top:10px"></div>
     </div>
 
-    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px">
       <div style="flex:1;min-width:200px">
         <label style="font-size:12px;font-weight:700;color:var(--steel)">Part Number <span style="font-weight:600">— one, or several with a comma / space between (up to 20)</span></label>
         <input id="pf-partno" type="text" placeholder="e.g. 17683AAN110S, 06435AABA00S, 15410KWPD00S" style="width:100%;font-size:15px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;text-transform:uppercase" onkeydown="if(event.key==='Enter')pfSearch()">
       </div>
       <button class="btn" style="background:#0891b2;min-width:140px" onclick="pfSearch()">🔎 Find Stock</button>
+    </div>
+
+    <div id="pf-origin-bar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card,#fff)">
+      <span style="font-size:12px;font-weight:700;color:var(--steel)">📍 Distance from:</span>
+      <select id="pf-from-ws" onchange="pfApplyOrigin(this.value)" style="padding:6px 10px;border:1.5px solid var(--line);border-radius:6px;font-size:12px;font-weight:700;background:#fff;min-width:210px"><option value="">My workshop (auto)</option></select>
+      <input id="pf-from-custom" type="text" placeholder="Other dealer code / 6-digit PIN" style="width:190px;padding:6px 10px;border:1.5px solid var(--line);border-radius:6px;font-size:12px" onkeydown="if(event.key==='Enter')pfApplyOrigin(this.value)">
+      <button class="hu-actbtn sm" style="background:#475569" onclick="pfApplyOrigin(pfVal('pf-from-custom'))">Set</button>
+      <span id="pf-origin-note" style="font-size:11px;color:var(--steel)">Auto-detected from your signed-in workshop code</span>
     </div>
 
     <!-- OTHER DEALERS' STOCK — Power BI.  R33, 07-Aug-2026.
@@ -6937,8 +6945,10 @@ window.addEventListener('offline',function(){ INS5.online=false; i5Head(); });
       <select id="pf-f-area" onchange="pfRender()" style="padding:5px 8px;border:1.5px solid var(--line);border-radius:6px;font-size:12px;background:#fff"><option value="">All Area Offices</option></select>
       <select id="pf-f-town" onchange="pfRender()" style="padding:5px 8px;border:1.5px solid var(--line);border-radius:6px;font-size:12px;background:#fff"><option value="">All Towns</option></select>
       <select id="pf-f-zonal" onchange="pfRender()" style="padding:5px 8px;border:1.5px solid var(--line);border-radius:6px;font-size:12px;background:#fff"><option value="">All Zonal Offices</option></select>
-      <label style="display:flex;gap:6px;align-items:center;font-size:12px;font-weight:600"><input type="checkbox" id="pf-f-own" onchange="pfRender()"> Sehgal only</label>
-      <input id="pf-f-search" type="text" placeholder="🔍 Dealer / town…" oninput="pfRender()" style="flex:1;min-width:120px;font-size:12px;padding:5px 10px;border:1.5px solid var(--line);border-radius:6px">
+      <select id="pf-f-dist" onchange="pfRender()" style="padding:5px 8px;border:1.5px solid var(--line);border-radius:6px;font-size:12px;background:#fff"><option value="">Any distance</option><option value="25">Within 25 km</option><option value="50">Within 50 km</option><option value="100">Within 100 km</option><option value="250">Within 250 km</option></select>
+      <label style="display:flex;gap:6px;align-items:center;font-size:12px;font-weight:600"><input type="checkbox" id="pf-f-own" onchange="pfRender()"> Own only</label>
+      <label style="display:flex;gap:6px;align-items:center;font-size:12px;font-weight:700;color:#b45309"><input type="checkbox" id="pf-f-stockist" onchange="pfRender()"> Stockists only</label>
+      <input id="pf-f-search" type="text" placeholder="🔍 Dealer / town / PIN…" oninput="pfRender()" style="flex:1;min-width:120px;font-size:12px;padding:5px 10px;border:1.5px solid var(--line);border-radius:6px">
       <button class="hu-actbtn sm" style="background:#16a34a" onclick="pfDownload()">⬇ Excel</button>
     </div>
     <div style="overflow-x:auto;border-radius:10px;border:1px solid var(--line)">
@@ -6950,7 +6960,7 @@ window.addEventListener('offline',function(){ INS5.online=false; i5Head(); });
         </div>
       </div>
     </div>
-    <div class="hint" style="margin-top:8px;font-size:11px">Rows are ordered nearest-first: Sehgal's own workshops, then Pune-area dealers, then the rest of India by quantity. Tell the customer with confidence — “I can arrange this part from these dealers.”</div>
+    <div class="hint" style="margin-top:8px;font-size:11px">Rows are ordered nearest-first from the searching workshop: own workshops first, then nearest Hero dealers and Genuine Parts stockists by real distance (km).</div>
   </div>
 </div>
 
@@ -18626,15 +18636,104 @@ function pfHandleStockFile(input){
    The old route is kept as the fallback for the moment the R31 backend is not
    yet deployed, so this change cannot take the screen backwards.
    --------------------------------------------------------------------------- */
+var PF_FROM_CODE='';
+var PF_ORIGIN=null;
+var PF_LAST_LIVE_ID=0;
+
+function pfOriginLabel(o){
+  if(!o) return '';
+  var meta=[o.code,o.pincode].filter(Boolean).join(' · ');
+  return o.name && meta ? (o.name+' ('+meta+')') : (o.name||meta||'');
+}
+function pfSetOriginUi(o){
+  if(!o) return;
+  PF_ORIGIN=o;
+  var sel=document.getElementById('pf-from-ws');
+  var note=document.getElementById('pf-origin-note');
+  if(sel && Array.isArray(o.origins) && o.origins.length){
+    var cur=PF_FROM_CODE||o.code||'';
+    sel.innerHTML=o.origins.map(function(x){
+      return '<option value="'+raviEsc(x.code||'')+'">'+raviEsc(pfOriginLabel(x))+'</option>';
+    }).join('');
+    var has=[].some.call(sel.options,function(opt){ return opt.value===cur; });
+    if(has) sel.value=cur;
+  }
+  if(note){
+    var lbl=pfOriginLabel(o);
+    note.textContent=lbl ? ('From '+lbl+' · straight-line km (click km for road route)') : 'Auto-detected from your workshop code';
+  }
+}
+function pfLoadOrigin(){
+  if(typeof sbRpc!=='function') return;
+  var args=PF_FROM_CODE?{p_from_code:PF_FROM_CODE}:{};
+  sbRpc('hero_search_origin',args).then(function(o){ if(o && o.ok) pfSetOriginUi(o); }).catch(function(){});
+}
+function pfApplyOrigin(code){
+  PF_FROM_CODE=String(code||'').trim();
+  var cEl=document.getElementById('pf-from-custom');
+  var sEl=document.getElementById('pf-from-ws');
+  if(sEl && [].some.call(sEl.options,function(o){ return o.value===PF_FROM_CODE; })){ sEl.value=PF_FROM_CODE; if(cEl) cEl.value=''; }
+  if(PF_RESULT && PF_RESULT.live && !PF_RESULT.multi && PF_LAST_LIVE_ID){
+    var rargs={p_id:PF_LAST_LIVE_ID}; if(PF_FROM_CODE) rargs.p_from_code=PF_FROM_CODE;
+    sbRpc('hero_part_finder_result',rargs).then(function(res){
+      if(res && res.status==='done'){
+        PF_RESULT=res; if(res.origin) pfSetOriginUi(res.origin);
+        pfBuildFilters(); pfRender();
+      }
+    }).catch(function(){});
+    return;
+  }
+  if(PF_PART){ pfSearch(); return; }
+  pfLoadOrigin();
+}
+function pfDistText(r){
+  if(!r) return '—';
+  if(r.sameSite) return 'Same site';
+  if(r.distKm==null || isNaN(Number(r.distKm))) return '—';
+  var v=Number(r.distKm);
+  if(v<=0.1) return r.own?'Same site':'0 km';
+  var pr=String(r.distPrecision||'').toLowerCase();
+  var tilde=(pr==='town'||pr==='area'||pr==='city'||pr==='district')?'~':'';
+  return tilde+(v<100?v.toFixed(1):Math.round(v))+' km';
+}
+function pfOutletType(r){
+  if(r&&r.outletType) return r.outletType;
+  if(r&&r.own) return 'Own';
+  if(r&&r.isStockist) return 'Stockist';
+  var c=String((r&&r.dealerCode)||'');
+  if(/^[35]/.test(c)) return 'Stockist';
+  if(/^17\d{3}$/.test(c)) return 'Premia';
+  if(/^6/.test(c)) return 'ARD';
+  if(/^2/.test(c)) return 'SSP';
+  return 'Dealer';
+}
+function pfRouteUrl(r){
+  if(!r) return '';
+  if(r.lat!=null && r.lng!=null){
+    var dest=r.lat+','+r.lng;
+    if(PF_ORIGIN && PF_ORIGIN.lat!=null && PF_ORIGIN.lng!=null)
+      return 'https://www.google.com/maps/dir/?api=1&origin='+PF_ORIGIN.lat+','+PF_ORIGIN.lng+'&destination='+dest;
+    return 'https://www.google.com/maps/search/?api=1&query='+dest;
+  }
+  return r.mapsUrl||'';
+}
+function pfTownPin(r){
+  var loc=String((r&&r.locality)||'').trim(), town=String((r&&r.town)||'').trim(), pin=String((r&&r.pincode)||'').trim();
+  var place=(loc && town && loc.toLowerCase()!==town.toLowerCase() && town.toLowerCase().indexOf(loc.toLowerCase())<0) ? (loc+', '+town) : (loc||town);
+  return place && pin ? (place+' · '+pin) : (place||pin||'—');
+}
+
 function pfSearch(){
   const parts=pfParts();
   if(parts.length>1){ pfLiveMulti(parts); return; }   /* R147: several parts = the live all-India search for each */
   const pn=(parts[0]||'');
   if(!pn){ pfInfo('Enter a part number first.','warn'); return; }
-  PF_PART=pn;
+  PF_PART=pn; PF_LAST_LIVE_ID=0;
   document.getElementById('pf-table-wrap').innerHTML='<div style="text-align:center;padding:40px;color:var(--steel)">Searching stock for '+pn+'…</div>';
-  jgetRaw('mp_stock',{pn:pn},function(res){
+  var reqArgs={pn:pn}; if(PF_FROM_CODE) reqArgs.fromCode=PF_FROM_CODE;
+  jgetRaw('mp_stock',reqArgs,function(res){
     if(!res || res.ok===false || res.error==='model tree not deployed'){ pfSearchLegacy(pn); return; }
+    if(res.origin) pfSetOriginUi(res.origin);
     PF_RESULT=pfStockResult(res, pn);
     if(!PF_RESULT.rows.length){
       pfInfo(res.loaded
@@ -18649,18 +18748,20 @@ function pfSearch(){
   },25000);
 }
 
-/* mp_stock's rows into the shape pfRender/pfDownload already speak. Written out
-   field by field rather than passed through, because a missing `pune` or `own`
-   would silently change the sort order the whole screen is built on. */
+/* mp_stock's rows into the shape pfRender/pfDownload already speak, keeping distance, address, pincode & outlet type. */
 function pfStockResult(res, pn){
   const rows=(res.rows||[]).map(function(r){
     return {pn:r.pn||pn, desc:r.desc||'', dealerCode:r.dealerCode||'', dealer:r.dealer||'',
-            zonal:'', area:r.area||'', town:r.town||'', loc:r.loc||'',
+            zonal:r.zonal||'', area:r.area||'', town:r.town||'', locality:r.locality||'',
+            address:r.address||'', pincode:r.pincode||'', state:r.state||'', loc:r.loc||'',
             ptype:'', pcat:'', qty:Number(r.qty||0), dlc:Number(r.dlc||0),
             dlcVal:Number(r.dlc||0)*Number(r.qty||0), date:r.date||'',
-            own:!!r.own, pune:!!r.own};
+            own:!!r.own, pune:!!r.own, isStockist:!!r.isStockist, outletType:r.outletType||'',
+            sameSite:!!r.sameSite, distKm:r.distKm!=null?Number(r.distKm):null, distPrecision:r.distPrecision||'',
+            lat:r.lat!=null?Number(r.lat):null, lng:r.lng!=null?Number(r.lng):null,
+            phone:r.phone||'', contactPerson:r.contactPerson||'', officialPhone:r.officialPhone||'', mapsUrl:r.mapsUrl||''};
   });
-  return {ok:true, pn:pn, rows:rows, ours:true, stockDate:res.stockDate||'',
+  return {ok:true, pn:pn, rows:rows, ours:true, origin:res.origin||PF_ORIGIN, stockDate:res.stockDate||'',
           summary:{rows:rows.length, totalQty:(res.summary&&res.summary.totalQty)||0,
                    dealers:(res.summary&&res.summary.outlets)||0,
                    desc:(res.summary&&res.summary.desc)||'', zonal:[]}};
@@ -18668,8 +18769,10 @@ function pfStockResult(res, pn){
 
 /* The pre-R31 path. Only reached when the R31 backend is not deployed. */
 function pfSearchLegacy(pn){
-  jgetRaw('find_part_stock',{pn:pn},function(res){
+  var reqArgs={pn:pn}; if(PF_FROM_CODE) reqArgs.fromCode=PF_FROM_CODE;
+  jgetRaw('find_part_stock',reqArgs,function(res){
     if(!res||res.ok===false){ pfInfo('Search failed — check connection.','error'); return; }
+    if(res.origin) pfSetOriginUi(res.origin);
     PF_RESULT=res;
     if(!res.rows.length){ pfInfo('No stock found for '+pn+' in the uploaded data. Try the live Power BI fetch below for all-India availability.','warn'); pfIdentify(pn); }
     else pfInfo('Found '+pn+(res.summary.desc?' — '+res.summary.desc:'')+' at '+res.summary.dealers+' dealers.','ok');
@@ -18738,7 +18841,9 @@ function pfLiveAuto(){
   }).catch(function(e){ fail('Could not reach the server', String(e&&e.message||e)); });
   function poll(id){
     if(run!==PF_LIVE_RUN) return;   /* a newer search took over this screen */
-    sbRpc('hero_part_finder_result',{p_id:id}).then(function(res){
+    PF_LAST_LIVE_ID=id;
+    var rargs={p_id:id}; if(PF_FROM_CODE) rargs.p_from_code=PF_FROM_CODE;
+    sbRpc('hero_part_finder_result',rargs).then(function(res){
       if(run!==PF_LIVE_RUN) return;
       if(!res){ fail('No answer', 'The server gave an empty reply. Tap the button again.'); return; }
       if(res.status==='failed'){ fail('Hero BI did not answer for '+pn, res.error||'The fetch failed.'); return; }
@@ -18758,6 +18863,7 @@ function pfLiveAuto(){
         return;
       }
       PF_RESULT=res;
+      if(res.origin) pfSetOriginUi(res.origin);
       if(!res.rows.length) pfInfo('Live: no stock anywhere in India for '+pn+' right now (Hero stock of '+(res.stockDate||'yesterday')+').','warn');
       else pfInfo('✓ LIVE all-India stock for '+pn+(res.summary.desc?' — '+res.summary.desc:'')+' · '+res.summary.totalQty+' pc at '+res.summary.dealers
         +' dealers · Hero stock of '+(res.stockDate||'—')+' · fetched '+(res.fetchedAt||'just now'),'ok');
@@ -18812,7 +18918,8 @@ function pfLiveMulti(parts){
       finish(); return;
     }
     Promise.all(open.map(function(s){
-      return sbRpc('hero_part_finder_result',{p_id:s.id}).then(function(res){
+      var rargs={p_id:s.id}; if(PF_FROM_CODE) rargs.p_from_code=PF_FROM_CODE;
+      return sbRpc('hero_part_finder_result',rargs).then(function(res){
         if(!res) return;
         if(res.status==='done'){ s.status='done'; s.res=res; }
         else if(res.status==='failed'){ s.status='failed'; s.err=res.error||'the fetch failed'; }
@@ -18837,8 +18944,12 @@ function pfLiveMulti(parts){
       const z=r.zonal||''; if(!byZonal[z]) byZonal[z]={qty:0,d:{}}; byZonal[z].qty+=Number(r.qty||0); byZonal[z].d[k]=1;
     }); });
     rows.forEach(function(r){ r.cover=Object.keys(byDealer[r.dealerCode||r.dealer]||{}).length; });
-    rows.sort(function(a,b){ return b.cover-a.cover || (a.own!==b.own?(a.own?-1:1):0) || (a.pune!==b.pune?(a.pune?-1:1):0)
-      || String(a.dealer).localeCompare(String(b.dealer)) || String(a.pn).localeCompare(String(b.pn)); });
+    if(done.length && done[0].res && done[0].res.origin) pfSetOriginUi(done[0].res.origin);
+    rows.sort(function(a,b){
+      var da=(a.distKm==null?1e9:Number(a.distKm)), db=(b.distKm==null?1e9:Number(b.distKm));
+      return b.cover-a.cover || (a.sameSite!==b.sameSite?(a.sameSite?-1:1):0) || (a.own!==b.own?(a.own?-1:1):0)
+        || (da-db) || (a.isStockist!==b.isStockist?(a.isStockist?-1:1):0) || (b.qty-a.qty);
+    });
     const found=done.filter(function(s){ return (s.res.rows||[]).length; }).length;
     PF_RESULT={ok:true, multi:true, live:true, pn:PF_PART, rows:rows,
       parts:st.map(function(s){ const sm=s.res&&s.res.summary||{};
@@ -18877,7 +18988,7 @@ function pfContactsLoad(){
     pfContactsPaint();
   }).catch(function(){ /* the numbers are extra: the stock table stays as it is */ });
 }
-function pfPhoneCell(code){
+function pfPhoneCell(code, fallbackPhone){
   if(!code) return '';
   const c=PF_CONTACTS[code];
   if(c && c.phone){
@@ -18887,10 +18998,16 @@ function pfPhoneCell(code){
       +(c.phone2?'<div style="font-size:10px"><a href="tel:'+(c.phone2.length===10?'+91':'')+raviEsc(c.phone2)+'" style="color:#0e7490">'+raviEsc(c.phone2)+'</a></div>':'')
       +'<a href="#" onclick="pfContactEdit(\''+code+'\');return false" title="Change" style="font-size:10px;color:var(--steel)">✎ change</a>';
   }
+  var off=String(fallbackPhone||'').trim();
+  if(off){
+    var otel=off.length===10?'+91'+off:off;
+    return '<a href="tel:'+otel+'" title="Official Hero outlet phone" style="text-decoration:none;font-weight:600;color:#334155;white-space:nowrap">☎ '+raviEsc(off)+'</a>'
+      +'<div><a href="#" onclick="pfContactEdit(\''+code+'\');return false" style="font-size:10px;color:#0e7490">＋ parts person</a></div>';
+  }
   return '<a href="#" onclick="pfContactEdit(\''+code+'\');return false" title="Save this dealer\'s parts person and mobile - everybody sees it from then on" style="font-size:11px;font-weight:700;color:#0e7490;white-space:nowrap">＋ number</a>';
 }
 function pfContactsPaint(){
-  document.querySelectorAll('[data-pfc]').forEach(function(el){ el.innerHTML=pfPhoneCell(el.getAttribute('data-pfc')); });
+  document.querySelectorAll('[data-pfc]').forEach(function(el){ el.innerHTML=pfPhoneCell(el.getAttribute('data-pfc'), el.getAttribute('data-pfoff')||''); });
 }
 function pfContactEdit(code){
   const row=(PF_RESULT&&PF_RESULT.rows||[]).find(function(r){ return r.dealerCode===code; })||{};
@@ -18973,7 +19090,7 @@ async function pfLiveFetch(){
 }
 /* Build the same result shape from raw exported rows (live or uploaded excel) */
 function pfResultFromRows(rows, pn){
-  const OWN={'23490':1,'17057':1,'10307':1};
+  const OWN={'23490':1,'17057':1,'10307':1,'61299':1};
   const out=[]; let totalQty=0; const dealers={}; const byZonal={};
   rows.forEach(r=>{
     const qty=Number(r['Curr Qty']||0); if(qty<=0) return;
@@ -19013,7 +19130,9 @@ function pfBuildFilters(){
 function pfFiltered(){
   if(!PF_RESULT) return [];
   const fA=pfVal('pf-f-area'), fT=pfVal('pf-f-town'), fZ=pfVal('pf-f-zonal');
+  const fD=Number(pfVal('pf-f-dist')||0);
   const own=document.getElementById('pf-f-own')&&document.getElementById('pf-f-own').checked;
+  const stk=document.getElementById('pf-f-stockist')&&document.getElementById('pf-f-stockist').checked;
   const q=pfVal('pf-f-search').toLowerCase().trim();
   const fP=PF_RESULT.multi?pfVal('pf-f-part'):'';
   const allOnly=PF_RESULT.multi&&document.getElementById('pf-f-all')&&document.getElementById('pf-f-all').checked;
@@ -19024,7 +19143,9 @@ function pfFiltered(){
     if(fT&&r.town!==fT) return false;
     if(fZ&&r.zonal!==fZ) return false;
     if(own&&!r.own) return false;
-    if(q&&!((r.dealer+' '+r.town+' '+r.area).toLowerCase().includes(q))) return false;
+    if(stk&&!(r.isStockist||pfOutletType(r)==='Stockist')) return false;
+    if(fD>0 && (r.distKm==null || Number(r.distKm)>fD)) return false;
+    if(q&&!((r.dealer+' '+r.dealerCode+' '+r.town+' '+(r.locality||'')+' '+(r.pincode||'')+' '+r.area+' '+(r.address||'')).toLowerCase().includes(q))) return false;
     return true;
   });
 }
@@ -19077,28 +19198,43 @@ function pfRender(){
   const CAP=2000, more=rows.length>CAP?rows.length-CAP:0, shown=more?rows.slice(0,CAP):rows;
   const moreNote=more?`<div style="padding:8px 12px;font-size:12px;color:var(--steel)">Showing the first ${CAP} of ${rows.length} rows — narrow with the filters above, or ⬇ Excel for all.</div>`:'';
   const cov=r=>multi?`<span style="font-size:10px;font-weight:800;color:${r.cover>=PF_RESULT.partsFound?'#16a34a':'#b45309'}">${r.cover}/${PF_RESULT.partsFound} parts</span>`:'';
+  const badge=r=>{
+    const ot=pfOutletType(r);
+    if(r.own) return ' <span style="font-size:9px;background:#dcfce7;color:#166534;border-radius:4px;padding:1px 5px;font-weight:800">OWN</span>';
+    if(ot==='Stockist') return ' <span style="font-size:9px;background:#fef3c7;color:#92400e;border-radius:4px;padding:1px 5px;font-weight:800">STOCKIST</span>';
+    if(ot==='Premia') return ' <span style="font-size:9px;background:#ede9fe;color:#5b21b6;border-radius:4px;padding:1px 5px;font-weight:800">PREMIA</span>';
+    if(ot==='Inactive') return ' <span style="font-size:9px;background:#e2e8f0;color:#475569;border-radius:4px;padding:1px 5px;font-weight:800">INACTIVE</span>';
+    return ' <span style="font-size:9px;background:#f1f5f9;color:#475569;border-radius:4px;padding:1px 4px;font-weight:700">'+raviEsc(ot.toUpperCase())+'</span>';
+  };
+  const distCell=r=>{
+    const txt=pfDistText(r), url=pfRouteUrl(r);
+    const clr=r.own?'#166534':(r.distKm!=null&&Number(r.distKm)<=25?'#0e7490':'#334155');
+    return url ? `<a href="${url}" target="_blank" rel="noopener" title="Open road route from searching workshop" style="font-weight:800;color:${clr};text-decoration:none;white-space:nowrap">${raviEsc(txt)} ↗</a>` : `<span style="font-weight:700;color:${clr};white-space:nowrap">${raviEsc(txt)}</span>`;
+  };
   if(window.innerWidth<=760){
-    wrap.innerHTML=shown.map(r=>`<div class="blm-card" style="border-left-color:${r.own?'#16a34a':r.pune?'#7c3aed':'#0891b2'}">
-      <div class="blm-top"><div><span class="blm-reg" style="font-size:14px">${r.dealer||r.dealerCode}</span>${r.own?'<span class="blm-hu" style="background:#dcfce7;color:#166534;border-color:#86efac">SEHGAL</span>':r.pune?'<span class="blm-hu" style="background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe">PUNE</span>':''}</div><span style="font-weight:800;color:#0891b2">${r.qty} pc</span></div>
+    wrap.innerHTML=shown.map(r=>`<div class="blm-card" style="border-left-color:${r.own?'#16a34a':pfOutletType(r)==='Stockist'?'#d97706':r.pune?'#7c3aed':'#0891b2'}">
+      <div class="blm-top"><div><span class="blm-reg" style="font-size:14px">${raviEsc(r.dealer||r.dealerCode)}</span>${badge(r)}</div><span style="font-weight:800;color:#0891b2">${r.qty} pc</span></div>
+      <div class="blm-mid" style="display:flex;justify-content:space-between;gap:8px"><span>${raviEsc(pfTownPin(r))}</span><span>${distCell(r)}</span></div>
+      ${r.address?`<div class="blm-mid" style="font-size:10px;color:var(--steel)">${raviEsc(r.address)}</div>`:''}
       ${multi?`<div class="blm-mid" style="font-weight:700">${r.pn}${r.desc?' · '+r.desc:''} · ${cov(r)}</div>`:''}
-      <div class="blm-mid">${[r.town,r.area,r.loc].filter(Boolean).join(' · ')}</div>
-      <div class="blm-mid" style="font-size:10px">DLC ₹${r.dlc} · Value ₹${Math.round(r.dlcVal)}${r.date?' · stock '+r.date:''}</div>
-      <div class="blm-mid" data-pfc="${r.dealerCode||''}">${pfPhoneCell(r.dealerCode)}</div>
+      <div class="blm-mid" style="font-size:10px">${[r.area,r.loc].filter(Boolean).join(' · ')} · DLC ₹${r.dlc}${r.date?' · stock '+r.date:''}</div>
+      <div class="blm-mid" data-pfc="${r.dealerCode||''}" data-pfoff="${raviEsc(r.officialPhone||r.phone||'')}">${pfPhoneCell(r.dealerCode, r.officialPhone||r.phone||'')}</div>
     </div>`).join('')+moreNote;
     return;
   }
   wrap.innerHTML=`<table class="hu-excel-table"><thead><tr>
-    <th>Dealer</th>${multi?'<th>Part</th><th>Has</th>':''}<th>Town</th><th>Area Office</th><th>Zonal</th><th>Inventory Location</th><th style="text-align:right">Qty</th><th style="text-align:right">DLC ₹</th><th>Parts person</th>
-  </tr></thead><tbody>${shown.map(r=>`<tr${r.own?' style="background:#f0fdf4"':(r.pune?' style="background:#faf5ff"':'')}>
-    <td class="td-reg" style="font-size:12px">${r.dealer||r.dealerCode}${r.own?' <span style="font-size:9px;background:#dcfce7;color:#166534;border-radius:4px;padding:1px 4px;font-weight:800">SEHGAL</span>':''}</td>
+    <th>Dealer &amp; Type</th><th>Distance</th>${multi?'<th>Part</th><th>Has</th>':''}<th>Town &amp; PIN</th><th>Area</th><th>Zone</th><th>Loc</th><th style="text-align:right">Qty</th><th style="text-align:right">DLC ₹</th><th>Contact</th>
+  </tr></thead><tbody>${shown.map(r=>`<tr${r.own?' style="background:#f0fdf4"':(pfOutletType(r)==='Stockist'?' style="background:#fffbeb"':(r.pune?' style="background:#faf5ff"':''))}>
+    <td class="td-reg" style="font-size:12px" title="${raviEsc(r.address||'')}">${raviEsc(r.dealer||r.dealerCode)}${badge(r)}${r.address?'<div style="font-size:10px;font-weight:400;color:var(--steel)">'+raviEsc(r.address)+'</div>':''}</td>
+    <td style="font-size:12px;white-space:nowrap">${distCell(r)}</td>
     ${multi?`<td style="font-size:11px;white-space:nowrap" title="${raviEsc(r.desc||'')}"><b>${r.pn}</b>${r.desc?'<div style="font-size:10px;color:var(--steel)">'+raviEsc(r.desc)+'</div>':''}</td><td>${cov(r)}</td>`:''}
-    <td style="font-size:12px">${r.town||'—'}</td>
-    <td style="font-size:11px">${r.area||'—'}</td>
-    <td style="font-size:11px">${(r.zonal||'').replace('Zonal Office - ','')||'—'}</td>
-    <td style="font-size:11px">${r.loc||'—'}</td>
+    <td style="font-size:12px">${raviEsc(pfTownPin(r))}</td>
+    <td style="font-size:11px">${raviEsc(r.area||'—')}</td>
+    <td style="font-size:11px">${raviEsc((r.zonal||'').replace('Zonal Office - ','')||'—')}</td>
+    <td style="font-size:11px">${raviEsc(r.loc||'—')}</td>
     <td style="text-align:right;font-weight:800;color:#0891b2">${r.qty}</td>
     <td style="text-align:right;font-size:12px">${inr(r.dlc)}</td>
-    <td data-pfc="${r.dealerCode||''}">${pfPhoneCell(r.dealerCode)}</td>
+    <td data-pfc="${r.dealerCode||''}" data-pfoff="${raviEsc(r.officialPhone||r.phone||'')}">${pfPhoneCell(r.dealerCode, r.officialPhone||r.phone||'')}</td>
   </tr>`).join('')}</tbody></table>`+moreNote;
 }
 function pfDownload(){
@@ -19109,9 +19245,9 @@ function pfDownload(){
 
   const rows=pfFiltered(); if(!rows.length){ alert('Nothing to download.'); return; }
   if(!window.XLSX){ alert('Excel engine still loading, try again in a moment.'); return; }
-  const aoa=[['Part Number','Description','Dealer Code','Dealer Name','Town','Area Office','Zonal Office','Inventory Location','Qty','Curr DLC','DLC Value','Stock Date','Parts Person','Phone','Phone 2'].concat(PF_RESULT.multi?['Parts held (of '+PF_RESULT.partsFound+')']:[])];
+  const aoa=[['Part Number','Description','Dealer Code','Dealer Name','Outlet Type','Distance (km)','Pincode','Address','Town','Area Office','Zonal Office','Inventory Location','Qty','Curr DLC','DLC Value','Stock Date','Parts Person','Phone','Phone 2','Official Phone'].concat(PF_RESULT.multi?['Parts held (of '+PF_RESULT.partsFound+')']:[])];
   rows.forEach(r=>{ const c=PF_CONTACTS[r.dealerCode]||{};
-    aoa.push([r.pn,r.desc,r.dealerCode,r.dealer,r.town,r.area,r.zonal,r.loc,r.qty,r.dlc,r.dlcVal,r.date,c.person||'',c.phone||'',c.phone2||''].concat(PF_RESULT.multi?[r.cover]:[])); });
+    aoa.push([r.pn,r.desc,r.dealerCode,r.dealer,pfOutletType(r),r.distKm!=null?Number(r.distKm):'',r.pincode||'',r.address||'',r.town,r.area,r.zonal,r.loc,r.qty,r.dlc,r.dlcVal,r.date,c.person||'',c.phone||'',c.phone2||'',r.officialPhone||r.phone||''].concat(PF_RESULT.multi?[r.cover]:[])); });
   const ws=XLSX.utils.aoa_to_sheet(aoa), wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,ws,'PartStock');
   XLSX.writeFile(wb,'PartFinder_'+String(PF_PART).replace(/[^A-Z0-9]+/gi,'_')+'_'+new Date().toISOString().slice(0,10)+'.xlsx');
@@ -30518,9 +30654,9 @@ Object.assign(window.HERO_LANG_EXTRA,{"📱 Change my mobile number": ["📱 म
     customer_find:      function(p){ return sbRpc('hero_customer_find',{p_q:S(p&&p.q)}); },
     customer_stamp:     function(){  return sbRpc('hero_customer_stamp',{}); },
     customer_chunk:     function(p){ return sbRpc('hero_customer_chunk',{p_offset:N(p&&p.offset), p_limit:N(p&&p.limit)||2000}); },
-    find_part_stock:    function(p){ return sbRpc('hero_find_part_stock',{p_pn:S(p&&p.pn)}); },
+    find_part_stock:    function(p){ var a={p_pn:S(p&&p.pn)}; if(p&&p.fromCode) a.p_from_code=S(p.fromCode); return sbRpc('hero_find_part_stock',a); },
     mp_tree:            function(p){ return sbRpc('hero_mp_tree',{p_fresh:S(p&&p.fresh)||null}); },
-    mp_stock:           function(p){ return sbRpc('hero_mp_stock',{p_pn:S(p&&p.pn)}); },
+    mp_stock:           function(p){ var a={p_pn:S(p&&p.pn)}; if(p&&p.fromCode) a.p_from_code=S(p.fromCode); return sbRpc('hero_mp_stock',a); },
     mp_status:          function(){  return sbRpc('hero_mp_status',{}); },
     part_search:        function(p){ return sbRpc('hero_part_search',{p_q:S(p&&p.q), p_limit:N(p&&p.limit)||20}); },
     part_lookup:        function(p){ return sbRpc('hero_part_lookup',{p_pn:S(p&&p.pn), p_stock:S(p&&p.stock)}); },
