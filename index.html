@@ -32,8 +32,8 @@
    new app. Nothing else to decode.
    release.ps1 increments this automatically in BOTH index.html and sw.js, and
    refuses to publish if the two ever disagree. */
-window.HERO_RELEASE = 134;
-window.HERO_BUILD = 'R184-2026.12.02.1';
+window.HERO_RELEASE = 135;
+window.HERO_BUILD = 'R185-2026.12.03.1';
 window.HERO_FRONTEND_PATCH = 'S02-ESTIMATE-UI-POLISH-2026.07.20';
 (function () {
   if (!('serviceWorker' in navigator)) return;
@@ -6391,91 +6391,150 @@ window.addEventListener('offline',function(){ INS5.online=false; i5Head(); });
 
 
 
+
+
 <!-- PARTS-EXPLORER:VIEW START -->
 <style id="px-style">
 #view-partsexplorer{font-family:var(--ds-font);color:var(--ds-ink);background:var(--ds-canvas);min-height:calc(100vh - 54px)}
-.px-shell{display:flex;flex-direction:column;height:calc(100vh - 58px);min-height:580px;background:var(--ds-canvas);overflow:hidden}
-.px-bar{flex:0 0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:var(--ds-surface);border-bottom:1px solid var(--ds-stroke)}
-.px-title{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;letter-spacing:.2px;white-space:nowrap}
+.px-shell{display:flex;flex-direction:column;height:calc(100vh - 58px);min-height:600px;background:var(--ds-canvas);overflow:hidden}
+.px-bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:var(--ds-surface);border-bottom:1px solid var(--ds-stroke)}
+.px-title{display:flex;align-items:center;gap:7px;font-weight:800;font-size:14.5px;letter-spacing:.2px;white-space:nowrap}
 .px-title .px-mark{background:var(--hero-logo-red,#C0392B);color:#fff;font-size:11px;font-weight:800;padding:3px 7px;border-radius:4px;letter-spacing:.8px}
-.px-picker-btn{display:flex;align-items:center;gap:8px;min-height:38px;padding:6px 12px;border:1px solid var(--ds-stroke);border-radius:6px;background:var(--ds-surface-alt);color:var(--ds-ink);font-size:13px;font-weight:700;cursor:pointer;max-width:290px}
+.px-picker-btn{display:flex;align-items:center;gap:7px;min-height:36px;padding:5px 11px;border:1px solid var(--ds-stroke);border-radius:6px;background:var(--ds-surface-alt);color:var(--ds-ink);font-size:13px;font-weight:700;cursor:pointer;max-width:265px}
 .px-picker-btn:hover{border-color:var(--ds-accent)}
 .px-picker-btn .px-pmodel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .px-picker-btn .px-pchev{color:var(--ds-muted);font-size:11px}
-.px-variants{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
-.px-vchip{border:1px solid var(--ds-stroke);background:var(--ds-surface);color:var(--ds-ink);font-size:12px;font-weight:700;padding:5px 10px;border-radius:6px;cursor:pointer;transition:all .15s}
+.px-badge3d{display:inline-block;background:#1769E0;color:#fff;font-size:10px;font-weight:800;padding:1px 5px;border-radius:3px;letter-spacing:.4px;vertical-align:middle}
+.px-variants{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.px-vchip{border:1px solid var(--ds-stroke);background:var(--ds-surface);color:var(--ds-ink);font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:6px;cursor:pointer;transition:all .15s}
 .px-vchip:hover{border-color:var(--ds-accent)}
 .px-vchip.on{background:var(--hero-fill-accent,#1769E0);border-color:var(--hero-fill-accent,#1769E0);color:#fff}
-.px-tabs{margin-left:auto;display:flex;gap:4px;background:var(--ds-surface-alt);border:1px solid var(--ds-stroke);border-radius:6px;padding:3px}
-.px-tab{border:none;background:transparent;color:var(--ds-muted);font-size:12.5px;font-weight:700;padding:6px 13px;border-radius:4px;cursor:pointer;transition:all .15s}
+.px-gsearch{position:relative;flex:0 1 250px;min-width:170px}
+.px-gsearch input{width:100%;min-height:34px;padding:5px 10px;border:1px solid var(--ds-stroke);border-radius:6px;background:var(--ds-surface-alt);color:var(--ds-ink);font-size:12.5px;font-weight:600}
+.px-gsearch input:focus{outline:none;border-color:var(--ds-accent)}
+#px-gdrop{position:absolute;top:100%;left:0;right:0;margin-top:4px;background:var(--ds-surface);border:1px solid var(--ds-stroke);border-radius:8px;box-shadow:0 14px 36px rgba(15,23,42,.28);max-height:340px;overflow-y:auto;z-index:80;display:none}
+#px-gdrop.open{display:block}
+.px-gdrow{padding:8px 11px;border-bottom:1px solid var(--ds-stroke);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+.px-gdrow:hover{background:var(--ds-surface-alt)}
+.px-gdrow b{font-family:Consolas,monospace;color:var(--ds-accent);font-size:12px}
+.px-gdrow small{display:block;color:var(--ds-muted);font-size:11px;margin-top:1px}
+.px-tabs{margin-left:auto;display:flex;gap:3px;background:var(--ds-surface-alt);border:1px solid var(--ds-stroke);border-radius:6px;padding:3px;flex-wrap:wrap}
+.px-tab{border:none;background:transparent;color:var(--ds-muted);font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:4px;cursor:pointer;transition:all .15s;white-space:nowrap}
 .px-tab.on{background:var(--ds-surface);color:var(--ds-ink);box-shadow:0 1px 3px rgba(15,23,42,.12)}
 .px-main{flex:1 1 auto;position:relative;overflow:hidden;min-height:0}
-.px-foot{flex:0 0 auto;background:var(--ds-surface);border-top:1px solid var(--ds-stroke);color:var(--ds-muted);font-size:12px;line-height:1.45;padding:6px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.px-foot{flex:0 0 auto;background:var(--ds-surface);border-top:1px solid var(--ds-stroke);color:var(--ds-muted);font-size:11.5px;line-height:1.4;padding:5px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .px-foot b{color:var(--ds-ink)}
-.px-refnote{background:var(--ds-amber-tint);color:var(--ds-amber);border:1px solid var(--ds-stroke);font-size:12px;font-weight:700;padding:5px 12px;display:none}
+.px-refnote{background:var(--ds-amber-tint);color:var(--ds-amber);border-bottom:1px solid var(--ds-stroke);font-size:12px;font-weight:700;padding:5px 12px;display:none}
 .px-refnote.show{display:block}
 
-/* Stage: Real Bike Explode & Compress */
+/* Stage: Real Bike Explode & Compress (Pure #FFFFFF Studio Canvas) */
 #px-stage-home{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--ds-canvas)}
-#px-rig{flex:1 1 auto;position:relative;overflow:hidden;background:#ffffff}
+#px-rig{flex:1 1 auto;position:relative;overflow:hidden;background:#ffffff;min-height:260px}
 :root[data-theme="dark"] #px-rig{background:#ffffff;border-top:1px solid var(--ds-stroke);border-bottom:1px solid var(--ds-stroke)}
-#px-rig .px-plinth{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);width:54%;height:14px;background:radial-gradient(ellipse,rgba(15,23,42,.18),transparent 70%);pointer-events:none;transition:opacity .4s ease}
-#px-hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--ds-surface);color:var(--ds-muted);border:1px solid var(--ds-stroke);font-size:12px;font-weight:600;padding:4px 12px;border-radius:4px;z-index:8;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;transition:opacity .25s ease}
-#px-bikebox{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);background:transparent}
-#px-bikebox>img{display:block;width:100%;height:100%;mix-blend-mode:multiply;transition:opacity .6s ease}
-#px-bikebox.exploded>img{opacity:0;visibility:hidden;transition:opacity .55s ease,visibility 0s .65s}
+#px-rig .px-plinth{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);width:52%;height:14px;background:radial-gradient(ellipse,rgba(15,23,42,.16),transparent 70%);pointer-events:none;transition:opacity .35s ease}
+#px-hint{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.86);color:#F8FAFC;font-size:11.5px;font-weight:600;padding:4px 12px;border-radius:4px;z-index:12;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;transition:opacity .25s ease}
+#px-bikebox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:transparent}
+#px-bikebox>img{display:block;width:100%;height:100%;transition:opacity .25s ease}
+#px-bikebox.exploded>img{opacity:0;visibility:hidden}
+
+/* v2 3D Staged Sprite Stage (60 FPS, Zero Scissor Cuts!) */
+#px-v2stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;display:none}
+#px-v2stage.active{display:block}
+#px-v2core{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;will-change:opacity,transform}
+.px-v2sp{position:absolute;cursor:pointer;pointer-events:auto;will-change:transform,opacity;transition:filter .18s ease}
+.px-v2sp img{display:block;width:100%;height:100%;pointer-events:none}
+.px-v2sp:hover,.px-v2sp.hov{filter:drop-shadow(0 6px 14px rgba(23,105,224,.55));z-index:15!important}
+.px-v2pin{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:#1769E0;color:#fff;border:2px solid #fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 10px rgba(15,23,42,.35);z-index:18;transition:transform .16s ease,background .16s ease,opacity .25s ease}
+.px-v2pin:hover,.px-v2pin.hov{transform:translate(-50%,-50%) scale(1.22);background:#C02634;z-index:22}
+.px-v2pin.core{background:#0F172A}
+#px-v2tip{position:absolute;display:none;z-index:30;background:#0F172A;color:#F8FAFC;border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:8px 11px;min-width:210px;max-width:290px;box-shadow:0 12px 30px rgba(15,23,42,.38);pointer-events:none;font-size:12px}
+#px-v2tip.show{display:block}
+#px-v2tip .tt-h{font-weight:800;font-size:12.5px;margin-bottom:3px;color:#fff}
+#px-v2tip .tt-p{font-family:Consolas,monospace;color:#93C5FD;font-weight:700;font-size:11.5px}
+#px-v2tip .tt-m{color:#CBD5E1;font-size:11px;margin-top:2px}
+
+/* v1 fallback polygon zones (for non-v2 remaining 45 families) */
 .px-zone,.px-ztint{position:absolute;inset:0;pointer-events:none;background-size:100% 100%;background-repeat:no-repeat}
-.px-zone{opacity:0;mix-blend-mode:multiply;transition:transform .9s cubic-bezier(.22,.61,.36,1),opacity .35s ease;cursor:pointer;will-change:transform}
+.px-zone{opacity:0;transition:transform .9s cubic-bezier(.22,.61,.36,1),opacity .35s ease;cursor:pointer;will-change:transform}
 .px-zone.settled{opacity:1}
 .px-zone.clickable{pointer-events:auto}
 .px-ztint{background-image:none!important;background-color:rgba(23,105,224,.14);opacity:0;transition:opacity .2s}
 .px-zhit{position:absolute;inset:0;cursor:pointer}
 .px-zhit.zh-on+.px-ztint{opacity:1}
 .px-zhit.zh-on~.px-zone{opacity:1}
-#px-xlines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .45s ease 1.05s;z-index:5}
+#px-xlines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .35s ease;z-index:5}
 #px-xlines.show{opacity:1}
-#px-xlines line{stroke:#475569;stroke-width:1.15;stroke-dasharray:5 4;opacity:.75}
-.px-zlabel{position:absolute;transform:translate(-50%,-100%);background:#0F172A;color:#F8FAFC;font-size:12px;font-weight:700;padding:5px 10px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;border:1px solid rgba(255,255,255,.14);box-shadow:0 4px 12px rgba(15,23,42,.24)}
-.px-zlabel small{color:#CBD5E1;font-weight:600;margin-left:6px}
+#px-xlines line{stroke:#475569;stroke-width:1.15;stroke-dasharray:5 4;opacity:.72}
+.px-zlabel{position:absolute;transform:translate(-50%,-100%);background:#0F172A;color:#F8FAFC;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;border:1px solid rgba(255,255,255,.14);box-shadow:0 4px 12px rgba(15,23,42,.22)}
+.px-zlabel small{color:#CBD5E1;font-weight:600;margin-left:5px}
 .px-zlabel.col{text-align:left;pointer-events:auto;cursor:pointer;transform:none}
 .px-zlabel.col:hover{background:#1769E0;border-color:#6FA2EE}
-#px-tools{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;z-index:10;flex-wrap:wrap;justify-content:center}
-.px-btn{border:1px solid var(--ds-stroke);background:var(--ds-surface);color:var(--ds-ink);font-size:12.5px;font-weight:700;padding:9px 18px;border-radius:6px;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.10);transition:all .15s;min-height:38px}
+
+/* Action & 0-100% Explode Slider Bar (dedicated strip below rig — never overlaps tyres on any screen) */
+#px-tools{flex:0 0 auto;display:flex;gap:8px;z-index:20;flex-wrap:wrap;justify-content:center;align-items:center;background:var(--ds-surface);padding:7px 12px;border-top:1px solid var(--ds-stroke)}
+.px-slider-wrap{display:none;align-items:center;gap:7px;padding:0 6px;font-size:11.5px;font-weight:700;color:var(--ds-ink)}
+.px-slider-wrap.show{display:flex}
+.px-slider-wrap input[type=range]{width:128px;accent-color:#1769E0;cursor:pointer}
+.px-btn{border:1px solid var(--ds-stroke);background:var(--ds-surface);color:var(--ds-ink);font-size:12px;font-weight:700;padding:7px 14px;border-radius:6px;cursor:pointer;transition:all .15s;min-height:34px;white-space:nowrap}
 .px-btn:hover{border-color:var(--ds-accent);color:var(--ds-accent)}
 .px-btn.pri{background:var(--hero-fill-accent,#1769E0);border-color:var(--hero-fill-accent,#1769E0);color:#fff}
 .px-btn.pri:hover{filter:brightness(1.08);color:#fff}
-.px-btn.sm{padding:6px 11px;font-size:12px;min-height:32px;box-shadow:none}
+.px-btn.sm{padding:5px 10px;font-size:11.5px;min-height:30px;box-shadow:none}
+
+/* Link #5 Detailed Wear Parts Tray (Real Studio Photos + Hero Part Nos) */
+#px-weartray{flex:0 0 auto;display:none;background:var(--ds-surface-alt);border-top:1px solid var(--ds-stroke);padding:6px 12px 7px}
+#px-weartray.open{display:block}
+.px-wthead{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;font-size:11px;font-weight:800;letter-spacing:.6px;color:var(--ds-muted)}
+.px-wtstrip{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.px-wtcard{flex:0 0 132px;background:var(--ds-surface);border:1px solid var(--ds-stroke);border-radius:7px;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s}
+.px-wtcard:hover{border-color:var(--ds-accent);transform:translateY(-2px)}
+.px-wtimg{height:66px;background:#fff;display:flex;align-items:center;justify-content:center;padding:4px;border-bottom:1px solid var(--ds-stroke)}
+.px-wtimg img{max-width:100%;max-height:100%;object-fit:contain}
+.px-wtbody{padding:5px 7px}
+.px-wtname{font-size:11px;font-weight:800;color:var(--ds-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.px-wtpn{font-family:Consolas,monospace;font-size:10.5px;font-weight:700;color:var(--ds-accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.px-wtmeta{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--ds-muted);margin-top:2px;font-weight:700}
 
 /* Bottom Billing Category Rail */
-#px-rail{flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;padding:8px 12px;background:var(--ds-surface);border-top:1px solid var(--ds-stroke)}
-.px-cat{flex:0 0 auto;min-width:124px;background:var(--ds-surface-alt);border:1px solid var(--ds-stroke);border-radius:6px;padding:7px 11px;cursor:pointer;transition:all .15s}
+#px-rail{flex:0 0 auto;display:flex;gap:7px;overflow-x:auto;padding:7px 12px;background:var(--ds-surface);border-top:1px solid var(--ds-stroke)}
+.px-cat{flex:0 0 auto;min-width:118px;background:var(--ds-surface-alt);border:1px solid var(--ds-stroke);border-radius:6px;padding:6px 10px;cursor:pointer;transition:all .15s}
 .px-cat:hover{border-color:var(--ds-accent);transform:translateY(-1px)}
-.px-cat .cn{font-size:12.5px;font-weight:800;color:var(--ds-ink)}
-.px-cat .cc{font-size:11.5px;color:var(--ds-muted);font-weight:600;margin-top:2px}
-.px-cat .cs{font-size:11.5px;font-weight:700;margin-top:2px;display:flex;align-items:center;gap:5px}
+.px-cat .cn{font-size:12px;font-weight:800;color:var(--ds-ink)}
+.px-cat .cc{font-size:11px;color:var(--ds-muted);font-weight:600;margin-top:1px}
+.px-cat .cs{font-size:11px;font-weight:700;margin-top:1px;display:flex;align-items:center;gap:4px}
 .px-cat .cs i{width:6px;height:6px;border-radius:2px;display:inline-block}
 .px-cat .cs.ok{color:var(--ds-green)} .px-cat .cs.ok i{background:var(--ds-green)}
 .px-cat .cs.no{color:var(--ds-red)} .px-cat .cs.no i{background:var(--ds-red)}
 
-/* Zone Figure Chooser Modal */
-#px-zmenu{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.45);z-index:25;padding:16px}
+/* Zone / Assembly Drawer Modal */
+#px-zmenu{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(15,23,42,.48);z-index:35;padding:16px}
 #px-zmenu.open{display:flex}
-#px-zmenucard{background:var(--ds-surface);border:1px solid var(--ds-stroke);border-radius:10px;padding:16px;width:min(440px,100%);max-height:85%;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.32)}
-#px-zmenucard h4{font-size:12px;letter-spacing:.9px;color:var(--ds-muted);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
-.px-zmbtn{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--ds-stroke);border-radius:6px;background:var(--ds-surface-alt);color:var(--ds-ink);font-size:13px;font-weight:700;cursor:pointer;margin-bottom:7px;text-align:left}
+#px-zmenucard{background:var(--ds-surface);border:1px solid var(--ds-stroke);border-radius:10px;padding:16px;width:min(540px,100%);max-height:86%;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.34)}
+#px-zmenucard h4{font-size:12.5px;letter-spacing:.7px;color:var(--ds-muted);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.px-zmprev{display:flex;gap:12px;align-items:center;background:var(--ds-surface-alt);border:1px solid var(--ds-stroke);border-radius:8px;padding:10px;margin-bottom:10px}
+.px-zmprev img{width:110px;height:80px;object-fit:contain;background:#fff;border-radius:6px;padding:4px;border:1px solid var(--ds-stroke);flex:0 0 110px}
+.px-zmbtn{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--ds-stroke);border-radius:6px;background:var(--ds-surface-alt);color:var(--ds-ink);font-size:12.5px;font-weight:700;cursor:pointer;margin-bottom:6px;text-align:left}
 .px-zmbtn:hover{border-color:var(--ds-accent);color:var(--ds-accent)}
 .px-zmbtn small{color:var(--ds-muted);font-weight:600;white-space:nowrap}
 
-/* Stage: Official EPC Figures + Callout Hotspots + Synced Table */
-#px-stage-views{position:absolute;inset:0;display:none;flex-direction:column;background:var(--ds-canvas)}
+/* Stage: Engine Internals (Link #1) + Official Manual Figures + Model Specs */
+#px-stage-engine,#px-stage-views,#px-stage-specs{position:absolute;inset:0;display:none;flex-direction:column;background:var(--ds-canvas)}
+#px-engbody,#px-vbody{flex:1 1 auto;display:flex;overflow:hidden;min-height:0}
+#px-engleft{flex:1 1 58%;background:#ffffff;position:relative;overflow:auto;display:flex;align-items:center;justify-content:center;padding:14px}
+#px-engbox{position:relative;width:fit-content;max-width:100%}
+#px-engbox img{display:block;max-width:100%;max-height:66vh;height:auto;border-radius:6px}
+#px-engright{flex:1 1 42%;overflow-y:auto;background:var(--ds-surface);border-left:1px solid var(--ds-stroke);padding:12px 14px}
+#px-specsbody{flex:1 1 auto;overflow-y:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;align-content:start}
+.px-spcard{background:var(--ds-surface);border:1px solid var(--ds-stroke);border-radius:8px;padding:11px 13px}
+.px-spcard .k{font-size:11px;font-weight:800;letter-spacing:.6px;color:var(--ds-muted);text-transform:uppercase}
+.px-spcard .v{font-size:13.5px;font-weight:800;color:var(--ds-ink);margin-top:4px;line-height:1.35}
+
 #px-vtabs{flex:0 0 auto;display:flex;gap:5px;padding:8px 12px;background:var(--ds-surface);border-bottom:1px solid var(--ds-stroke);overflow-x:auto;align-items:center}
 .px-vtab{flex:0 0 auto;border:1px solid var(--ds-stroke);background:var(--ds-surface-alt);color:var(--ds-ink);font-size:12px;font-weight:700;padding:6px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
 .px-vtab.on{background:var(--hero-fill-accent,#1769E0);color:#fff;border-color:var(--hero-fill-accent,#1769E0)}
-#px-vbody{flex:1 1 auto;display:flex;overflow:hidden;min-height:0}
 #px-vwrap{flex:1 1 56%;position:relative;display:flex;min-width:0;background:var(--ds-surface-alt)}
 #px-vzoom{position:absolute;top:10px;left:10px;z-index:6;display:flex;flex-direction:column;gap:5px}
 #px-vzoom button{width:34px;height:34px;border-radius:6px;border:1px solid var(--ds-stroke);background:var(--ds-surface);color:var(--ds-ink);font-weight:800;font-size:16px;cursor:pointer}
-#px-vzoom button:hover{border-color:var(--ds-accent);color:var(--ds-accent)}
 #px-vscroll{flex:1 1 auto;overflow:auto;padding:10px 10px 10px 52px}
 #px-vimgbox{position:relative;transform-origin:0 0;width:fit-content;background:#fff;border-radius:8px;border:1px solid var(--ds-stroke)}
 #px-vimgbox img{display:block;max-width:none;border-radius:8px}
@@ -6491,12 +6550,12 @@ window.addEventListener('offline',function(){ INS5.online=false; i5Head(); });
 .px-fnl{font-size:11.5px;color:var(--ds-muted);font-weight:500;margin-top:3px;line-height:1.35}
 
 /* Billing Category Overlay Screen */
-#px-fig{position:absolute;inset:0;background:var(--ds-surface);display:none;flex-direction:column;z-index:20}
+#px-fig{position:absolute;inset:0;background:var(--ds-surface);display:none;flex-direction:column;z-index:25}
 #px-fig.open{display:flex}
 #px-fcrumb{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:var(--hero-fill-accent,#1769E0);color:#fff;padding:8px 14px;font-size:12.5px;font-weight:700}
 #px-fcrumb button{margin-left:auto;background:rgba(255,255,255,.18);color:#fff;border:none;width:30px;height:30px;border-radius:6px;font-size:16px;font-weight:800;cursor:pointer}
 #px-fbody{flex:1 1 auto;display:flex;overflow:hidden;min-height:0}
-#px-fleft{flex:0 0 40%;border-right:1px solid var(--ds-stroke);position:relative;background:var(--ds-surface-alt);display:flex;flex-direction:column;min-width:0}
+#px-fleft{flex:0 0 38%;border-right:1px solid var(--ds-stroke);position:relative;background:var(--ds-surface-alt);display:flex;flex-direction:column;min-width:0}
 #px-fscroll{flex:1 1 auto;overflow:auto;padding:12px;display:flex;align-items:center;justify-content:center}
 #px-fcanvas{position:relative;background:#fff;border-radius:8px;border:1px solid var(--ds-stroke);width:100%}
 #px-fcanvas img{display:block;width:100%;border-radius:8px}
@@ -6508,20 +6567,24 @@ window.addEventListener('offline',function(){ INS5.online=false; i5Head(); });
 .px-schip.on{background:var(--hero-fill-accent,#1769E0);color:#fff;border-color:var(--hero-fill-accent,#1769E0)}
 #px-tscroll{flex:1 1 auto;overflow:auto}
 .px-tbl{border-collapse:collapse;width:100%;font-size:12.5px}
-.px-tbl thead th{position:sticky;top:0;background:var(--ds-surface-alt);z-index:3;text-align:left;font-size:11px;letter-spacing:.6px;color:var(--ds-muted);padding:7px 10px;border-bottom:1px solid var(--ds-stroke);white-space:nowrap}
+.px-tbl thead th{position:sticky;top:0;background:var(--ds-surface-alt);z-index:3;text-align:left;font-size:11px;letter-spacing:.6px;color:var(--ds-muted);padding:7px 9px;border-bottom:1px solid var(--ds-stroke);white-space:nowrap}
 .px-tbl thead td{position:sticky;top:29px;background:var(--ds-surface);z-index:3;padding:4px 6px 7px;border-bottom:1px solid var(--ds-stroke)}
-.px-tbl thead input,.px-tbl thead select{width:100%;min-width:64px;font-size:12px;font-weight:600;padding:5px 7px;border:1px solid var(--ds-stroke);border-radius:6px;background:var(--ds-surface);color:var(--ds-ink)}
+.px-tbl thead input,.px-tbl thead select{width:100%;min-width:60px;font-size:12px;font-weight:600;padding:5px 7px;border:1px solid var(--ds-stroke);border-radius:6px;background:var(--ds-surface);color:var(--ds-ink)}
 .px-tbl tbody tr{cursor:pointer;border-bottom:1px solid var(--ds-stroke)}
 .px-tbl tbody tr:hover{background:var(--ds-surface-alt)}
 .px-tbl tbody tr.sel{background:var(--ds-accent-tint)}
 .px-tbl tbody tr.emph{background:var(--ds-amber-tint)}
-.px-tbl tbody td{padding:7px 10px;white-space:nowrap;vertical-align:top}
-.px-tbl td.desc{white-space:normal;min-width:150px}
+.px-tbl tbody td{padding:7px 9px;white-space:nowrap;vertical-align:top}
+.px-tbl td.desc{white-space:normal;min-width:140px}
 .px-tbl td a{color:var(--ds-accent);font-weight:700;text-decoration:none;font-family:Consolas,monospace;font-size:12px}
 .px-tbl td a:hover{text-decoration:underline}
-.px-stok{font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:4px;display:inline-block}
+.px-stok{font-size:11px;font-weight:800;padding:2px 6px;border-radius:4px;display:inline-block}
 .px-stok.ok{background:var(--ds-green-tint);color:var(--ds-green)}
 .px-stok.no{background:var(--ds-red-tint);color:var(--ds-red)}
+.px-pill{font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:4px;display:inline-block;margin-left:4px}
+.px-pill.sup{background:var(--ds-amber-tint);color:var(--ds-amber)}
+.px-pill.lat{background:var(--ds-green-tint);color:var(--ds-green)}
+.px-pill.root{background:var(--ds-accent-tint);color:var(--ds-accent)}
 #px-fstat{flex:0 0 auto;border-top:1px solid var(--ds-stroke);padding:7px 12px;font-size:12px;color:var(--ds-muted);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 
 /* Model Picker Drawer */
@@ -6532,39 +6595,63 @@ window.addEventListener('offline',function(){ INS5.online=false; i5Head(); });
 #px-mhead input{flex:1 1 220px;min-height:38px;padding:6px 12px;border:1px solid var(--ds-stroke);border-radius:6px;background:var(--ds-surface-alt);color:var(--ds-ink);font-size:13.5px;font-weight:600}
 #px-mseg{flex:0 0 auto;display:flex;gap:6px;padding:9px 16px;border-bottom:1px solid var(--ds-stroke);overflow-x:auto;flex-wrap:wrap;background:var(--ds-surface-alt)}
 #px-mgrid{flex:1 1 0;min-height:0;overflow-y:auto;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));grid-auto-rows:max-content;align-content:start;gap:12px}
-.px-mitem{min-height:170px;border:1px solid var(--ds-stroke);border-radius:8px;background:var(--ds-surface);cursor:pointer;overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
+.px-mitem{min-height:172px;border:1px solid var(--ds-stroke);border-radius:8px;background:var(--ds-surface);cursor:pointer;overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
 .px-mitem:hover,.px-mitem.on{border-color:var(--ds-accent);transform:translateY(-1px)}
-.px-mitem .px-mthumb{flex:0 0 108px;height:108px;background:#fff;display:flex;align-items:center;justify-content:center;padding:6px;border-bottom:1px solid var(--ds-stroke)}
+.px-mitem .px-mthumb{flex:0 0 108px;height:108px;background:#fff;display:flex;align-items:center;justify-content:center;padding:6px;border-bottom:1px solid var(--ds-stroke);position:relative}
 .px-mitem .px-mthumb img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.px-mitem .px-mthumb .px-m3d{position:absolute;top:6px;right:6px;background:#1769E0;color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px}
 .px-mitem .px-minfo{padding:8px 10px;flex:1 1 auto}
 .px-mitem .px-mtitle{font-size:13px;font-weight:800;color:var(--ds-ink);line-height:1.25}
 .px-mitem .px-mmeta{font-size:11.5px;color:var(--ds-muted);margin-top:3px;line-height:1.3}
 
-/* EPC Part Detail Modal */
-#px-pmask{position:fixed;inset:0;background:rgba(15,23,42,.52);z-index:1250;display:none;align-items:center;justify-content:center;padding:16px}
+/* Upgraded Hero Part Intelligence Modal (Real Look + A->B->C Revisions + Root Siblings + Where-Used) */
+#px-pmask{position:fixed;inset:0;background:rgba(15,23,42,.56);z-index:1250;display:none;align-items:center;justify-content:center;padding:14px}
 #px-pmask.open{display:flex}
-#px-pcard{width:min(740px,100%);max-height:90vh;background:var(--ds-surface);border:1px solid var(--ds-stroke);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.38)}
-#px-phead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--ds-stroke)}
-#px-phead .pnbig{font-family:Consolas,monospace;font-size:16px;font-weight:800;color:var(--ds-ink)}
-#px-phead .pdsub{font-size:12.5px;color:var(--ds-muted);font-weight:600}
-#px-pacts{display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid var(--ds-stroke);background:var(--ds-surface-alt);flex-wrap:wrap}
-#px-pfields{display:grid;grid-template-columns:160px 1fr;border-bottom:1px solid var(--ds-stroke)}
-#px-pfields>div{padding:7px 14px;font-size:12.5px;border-bottom:1px solid var(--ds-stroke)}
-#px-pfields>div:nth-child(odd){font-weight:700;color:var(--ds-muted);font-size:11.5px;background:var(--ds-surface-alt);border-right:1px solid var(--ds-stroke)}
-#px-pfields>div:nth-child(even){font-weight:700;color:var(--ds-ink)}
-#px-pusedhead{display:flex;align-items:center;gap:10px;padding:8px 16px 6px}
-#px-pusedhead h4{font-size:11.5px;letter-spacing:.8px;color:var(--ds-muted)}
-#px-pusedhead input{margin-left:auto;font-size:12px;padding:5px 9px;width:180px;border:1px solid var(--ds-stroke);border-radius:6px;background:var(--ds-surface);color:var(--ds-ink)}
-#px-pused{flex:1 1 auto;overflow:auto}
+#px-pcard{width:min(880px,100%);height:min(90vh,820px);max-height:92vh;background:var(--ds-surface);border:1px solid var(--ds-stroke);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.42)}
+#px-phead{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--ds-stroke)}
+#px-phead .pnbig{font-family:Consolas,monospace;font-size:16.5px;font-weight:800;color:var(--ds-ink)}
+#px-phead .pdsub{font-size:12.5px;color:var(--ds-muted);font-weight:600;margin-top:2px}
+#px-pacts{flex:0 0 auto;display:flex;gap:8px;padding:9px 16px;border-bottom:1px solid var(--ds-stroke);background:var(--ds-surface-alt);flex-wrap:wrap;align-items:center}
+#px-pbody{flex:1 1 0;min-height:0;overflow-y:auto;padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.px-psec{border:1px solid var(--ds-stroke);border-radius:8px;overflow:hidden;background:var(--ds-surface)}
+.px-psec-h{padding:8px 12px;background:var(--ds-surface-alt);border-bottom:1px solid var(--ds-stroke);font-size:11.5px;font-weight:800;letter-spacing:.6px;color:var(--ds-muted);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.px-pvisuals{display:flex;gap:12px;padding:10px 12px;flex-wrap:wrap;align-items:center}
+.px-pvbox{flex:0 0 180px;border:1px solid var(--ds-stroke);border-radius:8px;background:#fff;padding:8px;text-align:center}
+.px-pvbox img{max-width:160px;max-height:110px;object-fit:contain;display:block;margin:0 auto}
+.px-pvbox small{display:block;color:#475569;font-size:10.5px;font-weight:700;margin-top:5px}
+.px-pfields-grid{flex:1 1 300px;display:grid;grid-template-columns:138px 1fr;border:1px solid var(--ds-stroke);border-radius:6px;overflow:hidden}
+.px-pfields-grid>div{padding:6px 10px;font-size:12px;border-bottom:1px solid var(--ds-stroke)}
+.px-pfields-grid>div:nth-child(odd){font-weight:700;color:var(--ds-muted);font-size:11px;background:var(--ds-surface-alt);border-right:1px solid var(--ds-stroke)}
+.px-pfields-grid>div:nth-child(even){font-weight:700;color:var(--ds-ink)}
+
+/* Supersession A -> B -> C Visual Stepper */
+.px-sup-banner{padding:9px 12px;font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.px-sup-banner.changed{background:var(--ds-amber-tint);color:var(--ds-amber);border-bottom:1px solid var(--ds-stroke)}
+.px-sup-banner.latest{background:var(--ds-green-tint);color:var(--ds-green);border-bottom:1px solid var(--ds-stroke)}
+.px-sup-banner.none{background:var(--ds-surface-alt);color:var(--ds-muted)}
+.px-chain{display:flex;align-items:stretch;gap:6px;padding:10px 12px;overflow-x:auto}
+.px-hop{flex:0 0 188px;border:1px solid var(--ds-stroke);border-radius:7px;padding:8px 10px;background:var(--ds-surface-alt);cursor:pointer;transition:border-color .15s}
+.px-hop:hover{border-color:var(--ds-accent)}
+.px-hop.cur{border:2px solid var(--ds-accent);background:var(--ds-accent-tint)}
+.px-hop.lat{border-color:var(--ds-green)}
+.px-hop .hstep{font-size:10px;font-weight:800;letter-spacing:.5px;color:var(--ds-muted);text-transform:uppercase;display:flex;justify-content:space-between}
+.px-hop .hpn{font-family:Consolas,monospace;font-size:12.5px;font-weight:800;color:var(--ds-ink);margin-top:3px}
+.px-hop .hmeta{font-size:11px;color:var(--ds-muted);margin-top:3px;font-weight:600}
+.px-harrow{display:flex;align-items:center;font-size:18px;font-weight:800;color:var(--ds-muted);padding:0 2px}
+.px-cons-bar{padding:9px 12px;background:var(--ds-red-tint);color:var(--ds-red);font-size:12px;font-weight:700;border-top:1px solid var(--ds-stroke)}
+.px-ptabs{display:flex;gap:5px;padding:8px 12px;border-bottom:1px solid var(--ds-stroke);background:var(--ds-surface-alt);flex-wrap:wrap;align-items:center}
+.px-ptabs input{margin-left:auto;font-size:12px;padding:4px 9px;width:180px;border:1px solid var(--ds-stroke);border-radius:6px;background:var(--ds-surface);color:var(--ds-ink)}
+.px-ptblwrap{max-height:240px;overflow:auto}
 
 @media (max-width:900px){
   .px-shell{height:auto;min-height:calc(100vh - 56px);overflow:visible}
-  .px-main{min-height:72vh}
-  #px-vbody,#px-fbody{flex-direction:column}
-  #px-vwrap{flex:0 0 44vh}
-  #px-vlegend{border-left:none;border-top:1px solid var(--ds-stroke)}
-  #px-fleft{flex:0 0 32vh;border-right:none;border-bottom:1px solid var(--ds-stroke)}
+  .px-main{min-height:70vh}
+  #px-vbody,#px-fbody,#px-engbody{flex-direction:column}
+  #px-vwrap,#px-engleft{flex:0 0 42vh}
+  #px-vlegend,#px-engright{border-left:none;border-top:1px solid var(--ds-stroke)}
+  #px-fleft{flex:0 0 30vh;border-right:none;border-bottom:1px solid var(--ds-stroke)}
   .px-zlabel.col{font-size:11px;padding:4px 7px}
+  .px-gsearch{flex:1 1 100%}
 }
 </style>
 
@@ -6578,29 +6665,62 @@ window.addEventListener('offline',function(){ INS5.online=false; i5Head(); });
         <span class="px-pchev">▼</span>
       </button>
       <div class="px-variants" id="px-variants"></div>
+      <div class="px-gsearch">
+        <input id="px-gsearch-in" type="search" placeholder="Search any Part No / Old Part / Root Code…" autocomplete="off">
+        <div id="px-gdrop"></div>
+      </div>
       <div class="px-tabs">
         <button type="button" class="px-tab on" id="px-tab-home">REAL BIKE</button>
-        <button type="button" class="px-tab" id="px-tab-views">FIGURES</button>
+        <button type="button" class="px-tab" id="px-tab-engine">ENGINE INTERNALS</button>
+        <button type="button" class="px-tab" id="px-tab-views">MANUAL FIGURES</button>
+        <button type="button" class="px-tab" id="px-tab-specs">MODEL SPECS</button>
       </div>
     </div>
     <div id="px-refnote" class="px-refnote"></div>
 
     <div class="px-main">
+      <!-- STAGE 1: REAL BIKE 60 FPS 3D EXPLODE / COMPRESS -->
       <div id="px-stage-home">
         <div id="px-rig">
           <div class="px-plinth"></div>
-          <div id="px-hint">Hover any assembly on the bike to highlight, or press Explode View.</div>
+          <div id="px-hint">Click Explode View or drag the slider to inspect every 3D assembly, part number & revision chain.</div>
           <div id="px-bikebox"><img id="px-baseimg" alt="Hero vehicle studio photo"></div>
-          <svg id="px-xlines"></svg>
-          <div id="px-tools">
-            <button type="button" class="px-btn pri" id="px-btn-explode">EXPLODE VIEW</button>
-            <button type="button" class="px-btn" id="px-btn-allparts">ALL MODEL PARTS</button>
+          <div id="px-v2stage">
+            <img id="px-v2core" alt="Exposed Hero chassis and engine core">
           </div>
+          <div id="px-v2tip"></div>
+          <svg id="px-xlines"></svg>
+        </div>
+        <div id="px-tools">
+          <button type="button" class="px-btn pri" id="px-btn-explode">EXPLODE VIEW</button>
+          <div class="px-slider-wrap" id="px-slider-wrap">
+            <span>0%</span>
+            <input type="range" id="px-slider" min="0" max="100" value="0" aria-label="Explode percentage">
+            <span id="px-slider-pct">0%</span>
+          </div>
+          <button type="button" class="px-btn" id="px-btn-wear" style="display:none">DETAILED WEAR PARTS (12)</button>
+          <button type="button" class="px-btn" id="px-btn-allparts">ALL MODEL PARTS</button>
+        </div>
+        <div id="px-weartray">
+          <div class="px-wthead">
+            <span>DETAILED SERVICE & WEAR PARTS — REAL PART PHOTOS, PART NOS, MRP & STOCK</span>
+            <button type="button" class="px-btn sm" id="px-wt-close">Hide Tray</button>
+          </div>
+          <div class="px-wtstrip" id="px-wtstrip"></div>
         </div>
         <div id="px-rail"></div>
         <div id="px-zmenu"><div id="px-zmenucard"></div></div>
       </div>
 
+      <!-- STAGE 2: INTERNAL ENGINE / CVT 3D EXPLODED VIEW -->
+      <div id="px-stage-engine">
+        <div id="px-engbody">
+          <div id="px-engleft"><div id="px-engbox"></div></div>
+          <div id="px-engright"></div>
+        </div>
+      </div>
+
+      <!-- STAGE 3: OFFICIAL MANUAL FIGURES & CALLOUT PINS -->
       <div id="px-stage-views">
         <div id="px-vtabs"></div>
         <div id="px-vbody">
@@ -6612,6 +6732,12 @@ window.addEventListener('offline',function(){ INS5.online=false; i5Head(); });
         </div>
       </div>
 
+      <!-- STAGE 4: OFFICIAL HERO MODEL SPECS -->
+      <div id="px-stage-specs">
+        <div id="px-specsbody"></div>
+      </div>
+
+      <!-- FULL CATEGORY PARTS TABLE OVERLAY -->
       <div id="px-fig">
         <div id="px-fcrumb">
           <span>HERO</span><span>/</span><span id="px-fc-model"></span><span>/</span>
@@ -6638,11 +6764,12 @@ window.addEventListener('offline',function(){ INS5.online=false; i5Head(); });
   </div>
 </div>
 
+<!-- MODEL PICKER MODAL -->
 <div id="px-mmask">
   <div id="px-mcard">
     <div id="px-mhead">
-      <strong style="font-size:14px">Choose Hero Model (99 Models)</strong>
-      <input type="text" id="px-msearch" placeholder="Search Splendor, HF Deluxe, Destini, Xtreme, XPulse, Pleasure…">
+      <strong style="font-size:14.5px">Choose Hero Model (99 Models · 13 Flagship 3D Views)</strong>
+      <input id="px-msearch" placeholder="Search Splendor, HF Deluxe, Destini, Xtreme, XPulse, Pleasure, Xoom…" type="search">
       <button type="button" class="px-btn sm" id="px-mclose">Close</button>
     </div>
     <div id="px-mseg"></div>
@@ -6650,10 +6777,14 @@ window.addEventListener('offline',function(){ INS5.online=false; i5Head(); });
   </div>
 </div>
 
+<!-- UPGRADED HERO PART INTELLIGENCE CARD MODAL -->
 <div id="px-pmask">
   <div id="px-pcard">
     <div id="px-phead">
-      <div><div class="pnbig" id="px-ppn"></div><div class="pdsub" id="px-ppd"></div></div>
+      <div>
+        <div class="pnbig" id="px-ppn"></div>
+        <div class="pdsub" id="px-ppd"></div>
+      </div>
       <button type="button" class="px-btn sm" id="px-pclose" style="margin-left:auto">×</button>
     </div>
     <div id="px-pacts">
@@ -6661,9 +6792,42 @@ window.addEventListener('offline',function(){ INS5.online=false; i5Head(); });
       <button type="button" class="px-btn sm" id="px-p-copy">📋 Copy Part No</button>
       <span id="px-p-livestk" style="margin-left:auto;font-size:12px;font-weight:700;color:var(--ds-muted)"></span>
     </div>
-    <div id="px-pfields"></div>
-    <div id="px-pusedhead"><h4 id="px-pusedtitle">USED ON MODELS</h4><input id="px-pusedq" placeholder="Filter model…"></div>
-    <div id="px-pused"><table class="px-tbl"><thead><tr><th>MODEL</th><th>MRP (INR)</th><th>STOCK</th></tr></thead><tbody id="px-pusedbody"></tbody></table></div>
+    <div id="px-pbody">
+      <!-- 1. REAL LOOK + CORE SPECS & BILLING LIFECYCLE -->
+      <div class="px-psec">
+        <div class="px-psec-h"><span>HOW IT LOOKS IN REAL & PART MASTER DETAILS</span><span id="px-p-rootbadge"></span></div>
+        <div class="px-pvisuals">
+          <div class="px-pvbox" id="px-pv-3d" style="display:none"><img id="px-pv-3d-img" alt="3D Part Visual"><small id="px-pv-3d-cap">3D Part Visual</small></div>
+          <div class="px-pvbox" id="px-pv-scan" style="display:none"><img id="px-pv-scan-img" alt="Real Workshop Scanned Photo"><small>Real Physical Part Photo</small></div>
+          <div class="px-pfields-grid" id="px-pfields"></div>
+        </div>
+        <div class="px-cons-bar" id="px-pcons" style="display:none"></div>
+      </div>
+
+      <!-- 2. PART CHANGE / SUPERSESSION TIMELINE (A -> B -> C) -->
+      <div class="px-psec" id="px-psup-sec">
+        <div class="px-psec-h"><span>PART CHANGE / SUPERSESSION HISTORY (A → B → C)</span><span id="px-psup-cnt"></span></div>
+        <div class="px-sup-banner none" id="px-psup-banner">Checking Hero supersession chain…</div>
+        <div class="px-chain" id="px-pchain" style="display:none"></div>
+      </div>
+
+      <!-- 3. TABBED: WHERE IT FITS (ALL HERO MODELS) | SAME ROOT PART NO CASES -->
+      <div class="px-psec">
+        <div class="px-ptabs">
+          <button type="button" class="px-vchip on" id="px-ptab-used">Where It Fits</button>
+          <button type="button" class="px-vchip" id="px-ptab-root">Same Root Part No</button>
+          <button type="button" class="px-vchip" id="px-ptab-root-fam" style="display:none">Same Model Code</button>
+          <button type="button" class="px-vchip" id="px-ptab-root-stk" style="display:none">Root In Stock</button>
+          <input id="px-pusedq" placeholder="Filter models or siblings…">
+        </div>
+        <div class="px-ptblwrap" id="px-ptbl-used">
+          <table class="px-tbl"><thead><tr><th>HERO MODEL (CLICK TO VIEW BIKE)</th><th>MRP</th><th>OUR STOCK</th></tr></thead><tbody id="px-pusedbody"></tbody></table>
+        </div>
+        <div class="px-ptblwrap" id="px-ptbl-root" style="display:none">
+          <table class="px-tbl"><thead><tr><th>PART NO</th><th>CODE</th><th>DESCRIPTION</th><th>WHERE IT FITS</th><th>MRP</th><th>STOCK</th><th>STATUS</th></tr></thead><tbody id="px-prootbody"></tbody></table>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 <!-- PARTS-EXPLORER:VIEW END -->
@@ -37590,21 +37754,33 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
 </script>
 <!-- ONE-HOME:CODE END -->
 
+
+
 <!-- PARTS-EXPLORER:SCRIPT START -->
-<script id="px-script">
+<script>
 (function(){
   'use strict';
-  var ASSET_BASE = (window.HERO_PX_BASE || 'https://tiwfuwfzjxcsbrifcdpu.supabase.co/storage/v1/object/public/hero-parts-explorer').replace(/\/+$/, '');
+  var ASSET_BASE = 'https://tiwfuwfzjxcsbrifcdpu.supabase.co/storage/v1/object/public/hero-parts-explorer';
   var STATE = {
     booted: false,
     manifest: null,
     partIndex: null,
+    enginesMeta: null,
+    modelSpecs: null,
+    consequences: null,
     modelCache: {},
     treeCache: {},
+    supShardCache: {},
+    rootShardCache: {},
+    blobUrlCache: {},
     curSlug: null,
     curModel: null,
     curData: null,
+    curStage: 'home',
     exploded: false,
+    explodePct: 0,       /* 0..1 continuous for 60fps staged animation & slider */
+    animRaf: null,
+    wearOpen: false,
     curView: 'left',
     selN: null,
     vZoom: 1,
@@ -37618,6 +37794,10 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
     railExpanded: false,
     segFilter: 'All',
     activePartPn: null,
+    activePartVisual: '',
+    activeRootRows: [],
+    activeRootMode: 'used',
+    activeModelCode3: '',
     stockDate: ''
   };
 
@@ -37633,7 +37813,15 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
     });
   }
 
-  /* Helper: true only when Supabase is enabled AND the staff user has an active session token */
+  function extractHeroRoot(pn){
+    var s = String(pn||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(s.length < 9) return {r5:'', m3:'', suf:''};
+    var m = /^(\d{4}[0-9A-Z])([A-Z]{2,3}[0-9A-Z]?)([0-9A-Z]{2,})$/.exec(s);
+    if(!m) return {r5:'', m3:'', suf:''};
+    var rest = s.slice(5);
+    return {r5:m[1], m3:rest.slice(0,3), suf:rest.slice(3)};
+  }
+
   function hasLiveSbSession(){
     try{
       return (typeof SB_ON !== 'undefined' && SB_ON) &&
@@ -37641,8 +37829,26 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
     }catch(e){ return false; }
   }
 
-  /* Load live billed parts for a specific model from Supabase model_part_tree (authenticated),
-     with clean full-category fallback from part_index.json if offline/unauthenticated. */
+  function fetchSupShard(pn){
+    var p2 = String(pn||'').toUpperCase().slice(0,2);
+    if(!p2) return Promise.resolve({});
+    if(STATE.supShardCache[p2]) return Promise.resolve(STATE.supShardCache[p2]);
+    return fetchJson('sup_groups/'+p2+'.json').then(function(d){
+      STATE.supShardCache[p2] = d || {};
+      return STATE.supShardCache[p2];
+    }).catch(function(){ STATE.supShardCache[p2] = {}; return {}; });
+  }
+
+  function fetchRootShard(r5){
+    var p2 = String(r5||'').toUpperCase().slice(0,2);
+    if(!p2) return Promise.resolve({});
+    if(STATE.rootShardCache[p2]) return Promise.resolve(STATE.rootShardCache[p2]);
+    return fetchJson('root_groups/'+p2+'.json').then(function(d){
+      STATE.rootShardCache[p2] = d || {};
+      return STATE.rootShardCache[p2];
+    }).catch(function(){ STATE.rootShardCache[p2] = {}; return {}; });
+  }
+
   function loadModelTree(modelName){
     if(STATE.treeCache[modelName]) return Promise.resolve(STATE.treeCache[modelName]);
     var sbOk = (typeof window.sbFetch === 'function' && hasLiveSbSession());
@@ -37703,6 +37909,7 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
   }
 
   function findPartInModel(pn){
+    var up = String(pn||'').trim().toUpperCase();
     var cs = catsNow();
     var cks = Object.keys(cs);
     for(var i=0;i<cks.length;i++){
@@ -37710,11 +37917,11 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
       for(var j=0;j<sks.length;j++){
         var ps = subs[sks[j]];
         for(var k=0;k<ps.length;k++){
-          if(ps[k].pn === pn) return Object.assign({cat:cks[i], sub:sks[j]}, ps[k]);
+          if(ps[k].pn === up) return Object.assign({cat:cks[i], sub:sks[j]}, ps[k]);
         }
       }
     }
-    var e = STATE.partIndex && STATE.partIndex[pn];
+    var e = STATE.partIndex && STATE.partIndex[up];
     if(e){
       var mrp = null, stk = e.s || 0;
       if(e.m && e.m.length){
@@ -37723,16 +37930,54 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
         }
         if(mrp==null) mrp = e.m[0][1];
       }
-      return {pn:pn, desc:e.d||'', mrp:mrp, stock:stk, labour:'', used:0, cat:'', sub:''};
+      return {pn:up, desc:e.d||'', mrp:mrp, stock:stk, labour:e.l||'', used:e.u||0, cat:e.c||'', sub:e.sc||''};
     }
     return null;
+  }
+
+  function findVisualForPart(pn, cat, desc){
+    var d = STATE.curData;
+    if(!d || !d.v2) return '';
+    var up = String(pn||'').toUpperCase();
+    var wt = d.v2.wearTray || [];
+    for(var i=0;i<wt.length;i++){
+      if(wt[i].pn === up) return assetUrl(wt[i].img);
+    }
+    var du = String(desc||'').toUpperCase();
+    for(var j=0;j<wt.length;j++){
+      var lbl = wt[j].label.toUpperCase();
+      if((lbl.indexOf('AIR FILTER')>=0 && du.indexOf('AIR')>=0 && du.indexOf('FILTER')>=0) ||
+         (lbl.indexOf('SPARK PLUG')>=0 && du.indexOf('SPARK PLUG')>=0) ||
+         (lbl.indexOf('BRAKE')>=0 && (du.indexOf('BRAKE')>=0 || du.indexOf('PAD SET')>=0 || du.indexOf('SHOE')>=0)) ||
+         (lbl.indexOf('CLUTCH')>=0 && du.indexOf('CLUTCH')>=0) ||
+         (lbl.indexOf('CHAIN')>=0 && (du.indexOf('CHAIN')>=0 || du.indexOf('SPROCKET')>=0)) ||
+         (lbl.indexOf('BELT')>=0 && du.indexOf('BELT')>=0) ||
+         (lbl.indexOf('BATTERY')>=0 && du.indexOf('BATTERY')>=0) ||
+         (lbl.indexOf('SHOCK')>=0 && (du.indexOf('CUSHION')>=0 || du.indexOf('SHOCK')>=0)) ||
+         (lbl.indexOf('GASKET')>=0 && du.indexOf('GASKET')>=0) ||
+         (lbl.indexOf('HEADLAMP')>=0 && (du.indexOf('HEADLIGHT')>=0 || du.indexOf('HEAD LAMP')>=0)) ||
+         (lbl.indexOf('INDICATOR')>=0 && du.indexOf('WINKER')>=0) ||
+         (lbl.indexOf('CABLE')>=0 && du.indexOf('CABLE')>=0) ||
+         (lbl.indexOf('LOCK')>=0 && (du.indexOf('KEY SET')>=0 || du.indexOf('LOCK')>=0))){
+        return assetUrl(wt[j].img);
+      }
+    }
+    var sps = d.v2.sprites || [];
+    for(var k=0;k<sps.length;k++){
+      if(sps[k].isCore) continue;
+      if((sps[k].topParts||[]).some(function(tp){ return tp.pn === up; })) return assetUrl(sps[k].img);
+    }
+    for(var m=0;m<sps.length;m++){
+      if(!sps[m].isCore && cat && sps[m].cat && sps[m].cat.toLowerCase() === cat.toLowerCase()) return assetUrl(sps[m].img);
+    }
+    return '';
   }
 
   /* ================= Boot & Model Loading ================= */
   window.pxBoot = function(optModel){
     if(STATE.booted){
       if(optModel) selectByModelName(optModel);
-      else setTimeout(placeZones, 40);
+      else setTimeout(layoutStage, 40);
       return;
     }
     STATE.booted = true;
@@ -37740,17 +37985,24 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
     $('px-hint').textContent = 'Loading Hero Parts Explorer catalogue…';
     Promise.all([
       fetchJson('manifest.json'),
-      fetchJson('part_index.json')
+      fetchJson('part_index.json'),
+      fetchJson('engines_v2.json').catch(function(){ return {}; }),
+      fetchJson('model_specs.json').catch(function(){ return {}; }),
+      fetchJson('part_consequences.json').catch(function(){ return []; })
     ]).then(function(res){
       STATE.manifest = res[0];
       STATE.partIndex = res[1];
+      STATE.enginesMeta = res[2] || {};
+      STATE.modelSpecs = res[3] || {};
+      STATE.consequences = res[4] || [];
       STATE.stockDate = (res[0] && res[0].stockSnapshotAt) || '';
       if(typeof window.sbRpc === 'function' && hasLiveSbSession()){
         window.sbRpc('hero_mp_status', {}).then(function(st){
           if(st && st.stockDate) STATE.stockDate = st.stockDate;
         }).catch(function(){});
       }
-      var initModel = optModel || 'SPLENDOR PLUS XTEC';
+      var initModel = optModel || STATE.pendingModel || 'SPLENDOR PLUS XTEC';
+      STATE.pendingModel = '';
       selectByModelName(initModel);
     }).catch(function(err){
       $('px-hint').textContent = 'Could not load Parts Explorer assets: ' + (err && err.message || err);
@@ -37781,9 +38033,13 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
   }
 
   function loadVisual(slug, modelName){
+    if(STATE.animRaf){ cancelAnimationFrame(STATE.animRaf); STATE.animRaf = null; }
     STATE.curSlug = slug;
     STATE.exploded = false;
+    STATE.explodePct = 0;
     STATE.railExpanded = false;
+    $('px-slider').value = '0';
+    $('px-slider-pct').textContent = '0%';
     $('px-fig').classList.remove('open');
     $('px-zmenu').classList.remove('open');
     $('px-hint').textContent = 'Loading vehicle diagram & parts…';
@@ -37797,13 +38053,18 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
     }).then(function(){
       renderModelHeader();
       showStage('home');
+      var hasV2 = !!(STATE.curData.v2 && STATE.curData.v2.sprites && STATE.curData.v2.sprites.length);
+      $('px-slider-wrap').classList.toggle('show', hasV2);
+      $('px-btn-wear').style.display = (hasV2 && STATE.curData.v2.wearTray && STATE.curData.v2.wearTray.length) ? 'inline-block' : 'none';
+      if(hasV2) buildWearTray();
+      else { STATE.wearOpen = false; $('px-weartray').classList.remove('open'); }
       var img = $('px-baseimg');
       var targetUrl = assetUrl(STATE.curData.photo.full);
       img.dataset.slug = '';
-      img.onload = function(){ img.dataset.slug = slug; placeZones(); };
+      img.onload = function(){ img.dataset.slug = slug; layoutStage(); };
       if(img.src === targetUrl && img.complete && img.naturalWidth > 0){
         img.dataset.slug = slug;
-        placeZones();
+        layoutStage();
       } else {
         img.src = targetUrl;
       }
@@ -37816,7 +38077,8 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
 
   function renderModelHeader(){
     var d = STATE.curData;
-    $('px-pick-label').textContent = d.title + ' (' + d.segment + ')';
+    var hasV2 = !!(d.v2 && d.v2.sprites);
+    $('px-pick-label').innerHTML = esc(d.title) + (hasV2 ? ' <span class="px-badge3d">3D</span>' : '') + ' <span style="font-weight:600;color:var(--ds-muted)">(' + esc(d.segment) + ')</span>';
     var rn = $('px-refnote');
     if(d.isReferenceVisual && d.referenceNote){
       rn.textContent = 'Reference Visual: ' + d.referenceNote;
@@ -37838,7 +38100,9 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
           renderModelHeader();
           buildRail();
           buildFooter();
-          placeZones();
+          if(STATE.curStage === 'home') layoutStage();
+          else if(STATE.curStage === 'specs') buildSpecsStage();
+          else if(STATE.curStage === 'engine') buildEngineStage();
         });
       };
       box.appendChild(b);
@@ -37846,12 +38110,14 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
   }
 
   function showStage(which){
-    var isHome = (which === 'home');
-    $('px-tab-home').classList.toggle('on', isHome);
-    $('px-tab-views').classList.toggle('on', !isHome);
-    $('px-stage-home').style.display = isHome ? 'flex' : 'none';
-    $('px-stage-views').style.display = isHome ? 'none' : 'flex';
-    if(isHome){ setTimeout(placeZones, 20); }
+    STATE.curStage = which;
+    ['home','engine','views','specs'].forEach(function(k){
+      $('px-tab-'+k).classList.toggle('on', which === k);
+      $('px-stage-'+k).style.display = (which === k) ? 'flex' : 'none';
+    });
+    if(which === 'home'){ setTimeout(layoutStage, 20); }
+    else if(which === 'engine'){ buildEngineStage(); }
+    else if(which === 'specs'){ buildSpecsStage(); }
     else {
       var vks = Object.keys((STATE.curData && STATE.curData.views) || {});
       if(!STATE.curData.views[STATE.curView]){
@@ -37862,7 +38128,297 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
     }
   }
 
-  /* ================= Real Bike Explode & Compress Engine ================= */
+  /* ================= 60 FPS Staged 3D Explode & Compress Engine (v2 + v1 fallback) ================= */
+  function isV2Model(){ return !!(STATE.curData && STATE.curData.v2 && STATE.curData.v2.sprites && STATE.curData.v2.sprites.length); }
+
+  function layoutStage(){
+    if(!STATE.curData) return;
+    if(isV2Model()) layoutV2Stage();
+    else {
+      $('px-v2stage').classList.remove('active');
+      placeZonesV1();
+    }
+  }
+
+  function layoutV2Stage(){
+    var d = STATE.curData, v2 = d.v2;
+    var rig = $('px-rig'), box = $('px-bikebox'), stg = $('px-v2stage');
+    var rw = rig.clientWidth, rh = rig.clientHeight;
+    if(rw < 80 || rh < 80){ requestAnimationFrame(layoutV2Stage); return; }
+
+    /* Clean v1 artifacts */
+    box.querySelectorAll('.px-zone,.px-ztint,.px-zhit').forEach(function(e){ e.remove(); });
+    rig.querySelectorAll('.px-zlabel').forEach(function(e){ e.remove(); });
+    $('px-xlines').classList.remove('show');
+
+    /* Size both real assembled bike and 3D exploded stage to match seamlessly */
+    var pw = d.photo.w || 1200, ph = d.photo.h || 800;
+    var bScale = rw < 640 ? Math.min((rw * 0.88) / pw, (rh * 0.62) / ph) : Math.min((rw * 0.58) / pw, (rh * 0.70) / ph);
+    box.style.width = Math.round(pw * bScale) + 'px';
+    box.style.height = Math.round(ph * bScale) + 'px';
+
+    var ew = v2.w || 1440, eh = v2.h || 810;
+    var eScale = rw < 640 ? Math.min((rw * 0.95) / ew, (rh * 0.72) / eh) : Math.min((rw * 0.76) / ew, (rh * 0.80) / eh);
+    var sw = Math.round(ew * eScale), sh = Math.round(eh * eScale);
+    stg.style.width = sw + 'px';
+    stg.style.height = sh + 'px';
+    stg.classList.add('active');
+
+    /* Clear & build real 3D transparent sprite layers + interactive pins */
+    stg.querySelectorAll('.px-v2sp,.px-v2pin').forEach(function(e){ e.remove(); });
+    var coreSp = v2.sprites.find(function(s){ return s.isCore; });
+    var coreImg = $('px-v2core');
+    if(coreSp){
+      var cb = coreSp.box;
+      coreImg.src = assetUrl(coreSp.img);
+      coreImg.style.left = (cb[1]*100)+'%';
+      coreImg.style.top = (cb[0]*100)+'%';
+      coreImg.style.width = ((cb[3]-cb[1])*100)+'%';
+      coreImg.style.height = ((cb[2]-cb[0])*100)+'%';
+      coreImg.style.position = 'absolute';
+    } else {
+      coreImg.src = assetUrl(v2.explodedRgba || v2.explodedImg);
+      coreImg.style.left='0'; coreImg.style.top='0'; coreImg.style.width='100%'; coreImg.style.height='100%';
+    }
+
+    var pinNo = 0;
+    v2.sprites.forEach(function(sp, idx){
+      if(sp.isCore) return;
+      pinNo++;
+      var b = sp.box;
+      var wrap = document.createElement('div');
+      wrap.className = 'px-v2sp';
+      wrap.dataset.idx = idx;
+      wrap.dataset.stage = sp.stage || 2;
+      wrap.dataset.dx = sp.dx || 0;
+      wrap.dataset.dy = sp.dy || 0;
+      wrap.style.left = (b[1]*100)+'%';
+      wrap.style.top = (b[0]*100)+'%';
+      wrap.style.width = ((b[3]-b[1])*100)+'%';
+      wrap.style.height = ((b[2]-b[0])*100)+'%';
+      wrap.style.zIndex = String(10 + (4 - (sp.stage||2)));
+      var im = document.createElement('img');
+      im.src = assetUrl(sp.img);
+      im.alt = sp.label;
+      wrap.appendChild(im);
+
+      var pin = document.createElement('div');
+      pin.className = 'px-v2pin';
+      pin.dataset.idx = idx;
+      pin.textContent = String(pinNo);
+      pin.style.left = (sp.cx * 100) + '%';
+      pin.style.top = (sp.cy * 100) + '%';
+
+      function enter(ev){
+        if(STATE.explodePct < 0.25) return;
+        wrap.classList.add('hov'); pin.classList.add('hov');
+        showV2Tip(sp, ev);
+      }
+      function leave(){
+        wrap.classList.remove('hov'); pin.classList.remove('hov');
+        $('px-v2tip').classList.remove('show');
+      }
+      function open(){
+        $('px-v2tip').classList.remove('show');
+        openV2AssemblyDrawer(sp);
+      }
+      wrap.onmouseenter = enter; wrap.onmousemove = function(ev){ if(STATE.explodePct>=0.25) positionV2Tip(ev); }; wrap.onmouseleave = leave; wrap.onclick = open;
+      pin.onmouseenter = enter; pin.onmouseleave = leave; pin.onclick = open;
+
+      stg.appendChild(wrap);
+      stg.appendChild(pin);
+    });
+
+    /* Add interactive pins on exposed core assemblies (Engine, Front Wheel, Exposed Frame, Exhaust, Rear Wheel) */
+    (v2.corePins || []).forEach(function(cp){
+      pinNo++;
+      var pin = document.createElement('div');
+      pin.className = 'px-v2pin core';
+      pin.textContent = String(pinNo);
+      pin.style.left = (cp.cx * 100) + '%';
+      pin.style.top = (cp.cy * 100) + '%';
+      pin.onmouseenter = function(ev){ if(STATE.explodePct>=0.25) showV2Tip(cp, ev); };
+      pin.onmouseleave = function(){ $('px-v2tip').classList.remove('show'); };
+      pin.onclick = function(){ $('px-v2tip').classList.remove('show'); openV2AssemblyDrawer(cp); };
+      stg.appendChild(pin);
+    });
+
+    renderV2Frame(STATE.explodePct);
+  }
+
+  function showV2Tip(item, ev){
+    var tip = $('px-v2tip');
+    var tp = (item.topParts && item.topParts[0]) || null;
+    var h = '<div class="tt-h">' + esc(item.label) + ' <span style="font-weight:600;color:#94A3B8">· ' + esc(item.cat) + '</span></div>';
+    if(tp){
+      h += '<div class="tt-p">' + esc(tp.pn) + ' · ' + inr(tp.mrp) + (tp.stock>0?' · <span style="color:#4ADE80">'+tp.stock+' in stock</span>':' · <span style="color:#F87171">NIL</span>') + '</div>';
+      h += '<div class="tt-m">' + esc(tp.desc) + (tp.sn ? ' · <span style="color:#FBBF24">Changed '+tp.sn+'x</span>' : '') + (tp.rc>1 ? ' · Root x'+tp.rc : '') + '</div>';
+    } else {
+      h += '<div class="tt-m">Click to inspect all real Hero parts in ' + esc(item.cat) + '</div>';
+    }
+    tip.innerHTML = h;
+    tip.classList.add('show');
+    if(ev) positionV2Tip(ev);
+  }
+
+  function positionV2Tip(ev){
+    var rig = $('px-rig'), tip = $('px-v2tip');
+    var rr = rig.getBoundingClientRect();
+    var x = ev.clientX - rr.left + 16;
+    var y = ev.clientY - rr.top - 12;
+    if(x + 280 > rr.width) x = Math.max(10, ev.clientX - rr.left - 285);
+    if(y + 95 > rr.height) y = Math.max(10, rr.height - 105);
+    tip.style.left = x + 'px';
+    tip.style.top = Math.max(10, y) + 'px';
+  }
+
+  function clamp01(x){ return x < 0 ? 0 : (x > 1 ? 1 : x); }
+  function easeOutCubic(t){ return 1 - Math.pow(1 - t, 3); }
+
+  function renderV2Frame(p){
+    p = clamp01(p);
+    STATE.explodePct = p;
+    STATE.exploded = p > 0.5;
+    var rig = $('px-rig'), box = $('px-bikebox'), stg = $('px-v2stage');
+    var coreImg = $('px-v2core');
+    var sw = stg.clientWidth || 900, sh = stg.clientHeight || 500;
+
+    /* 0 -> 0.42: Official assembled bike cross-dissolves smoothly into exposed 3D core chassis */
+    var baseOp = clamp01(1 - (p / 0.36));
+    var coreOp = clamp01(p / 0.30);
+    var baseImg = $('px-baseimg');
+    baseImg.style.opacity = String(baseOp);
+    baseImg.style.visibility = baseOp <= 0.01 ? 'hidden' : 'visible';
+    box.classList.toggle('exploded', p > 0.35);
+
+    coreImg.style.opacity = String(coreOp);
+    var coreScale = 0.94 + 0.06 * easeOutCubic(clamp01(p / 0.5));
+    coreImg.style.transform = 'scale(' + coreScale.toFixed(4) + ')';
+
+    /* 3-Stage 60 FPS mechanical choreography for EVERY floating curved 3D sprite */
+    stg.querySelectorAll('.px-v2sp').forEach(function(el){
+      var stage = Number(el.dataset.stage || 2);
+      /* Stage 1 (bolts/caps/lenses/filters): 0.05..0.60, Stage 2 (tank/seat/visor/panels): 0.16..0.84, Stage 3 (wheels/shocks): 0.30..1.00 */
+      var t0 = stage === 1 ? 0.04 : (stage === 2 ? 0.14 : 0.28);
+      var t1 = stage === 1 ? 0.62 : (stage === 2 ? 0.86 : 1.00);
+      var local = easeOutCubic(clamp01((p - t0) / (t1 - t0)));
+      var dx = Number(el.dataset.dx || 0) * sw * 0.95;
+      var dy = Number(el.dataset.dy || 0) * sh * 0.95;
+      /* Start pulled inward toward bike core at local=0 -> glide smoothly to exact exploded 3D coordinate (0,0) at local=1 */
+      var curX = -dx * (1 - local);
+      var curY = -dy * (1 - local);
+      var sc = 0.88 + 0.12 * local;
+      el.style.opacity = String(clamp01(p / 0.24));
+      el.style.transform = 'translate3d(' + curX.toFixed(1) + 'px,' + curY.toFixed(1) + 'px,0) scale(' + sc.toFixed(4) + ')';
+      el.style.pointerEvents = p > 0.25 ? 'auto' : 'none';
+    });
+
+    /* Interactive numbered pins fade in cleanly once exploded > 72% */
+    var pinOp = clamp01((p - 0.70) / 0.25);
+    stg.querySelectorAll('.px-v2pin').forEach(function(pin){
+      pin.style.opacity = String(pinOp);
+      pin.style.pointerEvents = pinOp > 0.3 ? 'auto' : 'none';
+    });
+
+    var pl = rig.querySelector('.px-plinth');
+    if(pl) pl.style.opacity = String(baseOp);
+
+    var pctInt = Math.round(p * 100);
+    $('px-slider').value = String(pctInt);
+    $('px-slider-pct').textContent = pctInt + '%';
+    $('px-btn-explode').textContent = STATE.exploded ? 'COMPRESS BIKE' : 'EXPLODE VIEW';
+    var rh = rig.clientHeight || 600;
+    $('px-hint').style.opacity = (p > 0.2 && rh < 560) ? '0' : '1';
+    $('px-hint').textContent = p >= 0.8
+      ? '3D Exploded (' + pctInt + '%) — hover or click any separated 3D part or numbered pin to inspect Part No, Revisions & Root Family.'
+      : (p > 0.15
+          ? 'Disassembling layers (' + pctInt + '%) — outer panels & fuel tank lifting off exposed chassis…'
+          : 'Click Explode View or drag the 0–100% slider to separate real 3D assemblies & inspect every Hero part number.');
+  }
+
+  function animateExplodeTo(target){
+    if(!isV2Model()){
+      STATE.exploded = target > 0.5;
+      applyExplodeV1(false);
+      return;
+    }
+    if(STATE.animRaf) cancelAnimationFrame(STATE.animRaf);
+    var startP = STATE.explodePct;
+    var dist = Math.abs(target - startP);
+    var dur = Math.max(280, Math.round(1350 * dist));
+    var tStart = performance.now();
+    function tick(now){
+      var raw = clamp01((now - tStart) / dur);
+      /* Smooth mechanical S-curve */
+      var eased = raw < 0.5 ? 2*raw*raw : 1 - Math.pow(-2*raw+2, 2)/2;
+      renderV2Frame(startP + (target - startP) * eased);
+      if(raw < 1){
+        STATE.animRaf = requestAnimationFrame(tick);
+      } else {
+        STATE.animRaf = null;
+        renderV2Frame(target);
+      }
+    }
+    STATE.animRaf = requestAnimationFrame(tick);
+  }
+
+  function openV2AssemblyDrawer(item){
+    var d = STATE.curData;
+    var st = catStats().find(function(x){ return x.cat.toLowerCase() === String(item.cat||'').toLowerCase(); });
+    var card = $('px-zmenucard');
+    var h = '<h4><span>' + esc(String(item.label||'Assembly').toUpperCase()) + ' · ' + esc(item.cat||'') + '</span><button type="button" class="px-btn sm" id="px-zmclose">×</button></h4>';
+    if(item.img){
+      h += '<div class="px-zmprev"><img src="'+esc(assetUrl(item.img))+'" alt="'+esc(item.label)+'"><div><div style="font-weight:800;font-size:13.5px;color:var(--ds-ink)">'+esc(item.label)+'</div><div style="font-size:12px;color:var(--ds-muted);margin-top:3px">Real 3D assembly view · '+(st ? st.n+' billed parts ('+st.st+' in stock)' : esc(item.cat))+'</div></div></div>';
+    }
+    if((item.cat||'').toLowerCase() === 'engine' || (item.label||'').toLowerCase().indexOf('engine')>=0 || (item.label||'').toLowerCase().indexOf('cvt')>=0){
+      h += '<button type="button" class="px-zmbtn" id="px-zm-eng" style="border-color:var(--ds-accent)"><span>⚙️ Inspect Internal Engine / CVT 3D Exploded View</span><small>Piston · Clutch · Gears</small></button>';
+    }
+    if(item.topParts && item.topParts.length){
+      h += '<div style="font-size:11px;font-weight:800;color:var(--ds-muted);letter-spacing:.6px;margin:8px 0 6px">MATCHED REAL HERO PARTS FOR '+esc(STATE.curModel)+'</div>';
+      item.topParts.forEach(function(tp){
+        h += '<button type="button" class="px-zmbtn" data-openpn="'+esc(tp.pn)+'"><span><span style="font-family:Consolas,monospace;color:var(--ds-accent)">'+esc(tp.pn)+'</span> · '+esc(tp.desc)+
+          (tp.sn ? ' <span class="px-pill sup">Changed '+tp.sn+'x</span>' : '')+
+          (tp.rc>1 ? ' <span class="px-pill root">Root x'+tp.rc+'</span>' : '')+
+          '</span><small>'+inr(tp.mrp)+' · '+(tp.stock>0?tp.stock+' stk':'NIL')+'</small></button>';
+      });
+    }
+    h += '<button type="button" class="px-zmbtn" data-cat="'+esc(item.cat||'Engine')+'"><span>📦 Open Full '+esc(item.cat||'All')+' Parts Table ('+esc(STATE.curModel)+')</span><small>'+(st?st.n+' parts · '+st.st+' in stock':'Open table')+'</small></button>';
+    card.innerHTML = h;
+    $('px-zmclose').onclick = function(){ $('px-zmenu').classList.remove('open'); };
+    var eb = $('px-zm-eng');
+    if(eb) eb.onclick = function(){ $('px-zmenu').classList.remove('open'); showStage('engine'); };
+    card.querySelectorAll('[data-openpn]').forEach(function(b){
+      b.onclick = function(){ $('px-zmenu').classList.remove('open'); openPartCard(b.dataset.openpn, item.img ? assetUrl(item.img) : ''); };
+    });
+    card.querySelector('[data-cat]').onclick = function(){
+      $('px-zmenu').classList.remove('open');
+      openCategoryScreen(item.cat || 'Engine', 0);
+    };
+    $('px-zmenu').classList.add('open');
+  }
+
+  /* Link #5 Detailed Wear Parts Tray */
+  function buildWearTray(){
+    var tray = (STATE.curData && STATE.curData.v2 && STATE.curData.v2.wearTray) || [];
+    var box = $('px-wtstrip');
+    box.innerHTML = tray.map(function(w){
+      return '<div class="px-wtcard" data-pn="'+esc(w.pn)+'" data-cat="'+esc(w.cat)+'" data-img="'+esc(assetUrl(w.img))+'">'+
+        '<div class="px-wtimg"><img src="'+esc(assetUrl(w.img))+'" alt="'+esc(w.label)+'" loading="lazy"></div>'+
+        '<div class="px-wtbody">'+
+          '<div class="px-wtname">'+esc(w.label)+'</div>'+
+          '<div class="px-wtpn">'+(w.pn ? esc(w.pn) : 'View '+esc(w.cat))+'</div>'+
+          '<div class="px-wtmeta"><span>'+inr(w.mrp)+'</span><span style="color:'+(w.stock>0?'var(--ds-green)':'var(--ds-red)')+'">'+(w.stock>0?w.stock+' stk':(w.pn?'NIL':'—'))+'</span></div>'+
+        '</div></div>';
+    }).join('');
+    box.querySelectorAll('.px-wtcard').forEach(function(c){
+      c.onclick = function(){
+        if(c.dataset.pn) openPartCard(c.dataset.pn, c.dataset.img);
+        else openCategoryScreen(c.dataset.cat, 0);
+      };
+    });
+  }
+
+  /* ================= v1 Fallback Studio Explode (for remaining 45 visual families) ================= */
   function clipOf(z){ return 'polygon('+z.poly.map(function(p){ return (p[0]*100)+'% '+(p[1]*100)+'%'; }).join(',')+')'; }
   function zoneCenter(z){
     var xs = z.poly.map(function(p){ return p[0]; }), ys = z.poly.map(function(p){ return p[1]; });
@@ -37873,25 +38429,21 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
     return [bb.left - rr.left, bb.top - rr.top, bb.width, bb.height];
   }
 
-  function placeZones(){
+  function placeZonesV1(){
     var d = STATE.curData; if(!d) return;
     var rig = $('px-rig'), box = $('px-bikebox');
     var rw = rig.clientWidth, rh = rig.clientHeight;
-    if(rw < 80 || rh < 80){ requestAnimationFrame(placeZones); return; }
+    if(rw < 80 || rh < 80){ requestAnimationFrame(placeZonesV1); return; }
     var pw = d.photo.w || 1200, ph = d.photo.h || 800;
-    var scale = rw < 640
-      ? Math.min((rw * 0.88) / pw, (rh * 0.62) / ph)
-      : ((rw < 1180 || rh < 680)
-          ? Math.min((rw * 0.48) / pw, (rh * 0.58) / ph)
-          : Math.min((rw * 0.56) / pw, (rh * 0.68) / ph));
+    var scale = rw < 640 ? Math.min((rw * 0.88) / pw, (rh * 0.62) / ph)
+      : ((rw < 1180 || rh < 680) ? Math.min((rw * 0.48) / pw, (rh * 0.58) / ph) : Math.min((rw * 0.56) / pw, (rh * 0.68) / ph));
     box.style.width = Math.round(pw * scale) + 'px';
     box.style.height = Math.round(ph * scale) + 'px';
+    $('px-baseimg').style.opacity = ''; $('px-baseimg').style.visibility = '';
 
     box.querySelectorAll('.px-zone,.px-ztint,.px-zhit').forEach(function(e){ e.remove(); });
     rig.querySelectorAll('.px-zlabel').forEach(function(e){ e.remove(); });
-
-    var stMap = {};
-    catStats().forEach(function(s){ stMap[s.cat] = s; });
+    var stMap = {}; catStats().forEach(function(s){ stMap[s.cat] = s; });
     var smallUrl = 'url("' + assetUrl(d.photo.small) + '")';
 
     d.zones.forEach(function(z, i){
@@ -37929,43 +38481,33 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
       box.appendChild(tint); box.appendChild(pc); box.appendChild(hit);
       rig.appendChild(lb);
     });
-    applyExplode(true);
+    applyExplodeV1(true);
   }
 
-  function applyExplode(instant){
+  function applyExplodeV1(instant){
     var d = STATE.curData; if(!d) return;
     var rig = $('px-rig'), box = $('px-bikebox'), xl = $('px-xlines');
     box.classList.toggle('exploded', STATE.exploded);
     var rw = rig.clientWidth, rh = rig.clientHeight;
-    var f = rw < 640
-      ? 0.52
-      : ((rw < 1180 || rh < 680)
-          ? Math.max(0.75, Math.min(rw / 1380, rh / 780) * 1.45)
-          : Math.max(0.9, Math.min(rw / 1380, 1) * 1.88));
-    var pl = rig.querySelector('.px-plinth');
-    if(pl) pl.style.opacity = STATE.exploded ? '0' : '1';
+    var f = rw < 640 ? 0.52 : ((rw < 1180 || rh < 680) ? Math.max(0.75, Math.min(rw / 1380, rh / 780) * 1.45) : Math.max(0.9, Math.min(rw / 1380, 1) * 1.88));
+    var pl = rig.querySelector('.px-plinth'); if(pl) pl.style.opacity = STATE.exploded ? '0' : '1';
     $('px-hint').style.opacity = (STATE.exploded && rh < 600) ? '0' : '1';
-    xl.setAttribute('viewBox', '0 0 '+rw+' '+rh);
-    xl.setAttribute('preserveAspectRatio', 'none');
-    xl.innerHTML = '';
+    xl.setAttribute('viewBox', '0 0 '+rw+' '+rh); xl.setAttribute('preserveAspectRatio', 'none'); xl.innerHTML = '';
 
     var o = bikeOrigin();
     var info = d.zones.map(function(z, i){
       var c = zoneCenter(z);
       return {i:i, ex:o[0]+c[0]*o[2]+z.dx*f, ey:o[1]+c[1]*o[3]+z.dy*f, left:z.dx < 0};
     });
-
     d.zones.forEach(function(z, i){
       var pc = box.querySelector('.px-zone[data-i="'+i+'"]');
       var hit = box.querySelector('.px-zhit[data-i="'+i+'"]');
       var lb = rig.querySelector('.px-zlabel[data-i="'+i+'"]');
       if(!pc) return;
-      pc.classList.remove('settled');
-      pc.classList.toggle('clickable', STATE.exploded);
+      pc.classList.remove('settled'); pc.classList.toggle('clickable', STATE.exploded);
       hit.style.pointerEvents = STATE.exploded ? 'none' : 'auto';
       if(STATE.exploded){
-        pc.style.willChange = 'transform';
-        pc.style.opacity = 1;
+        pc.style.willChange = 'transform'; pc.style.opacity = 1;
         pc.style.transition = 'transform 1.35s cubic-bezier(.45,.05,.35,1) '+(i*45)+'ms, opacity .45s ease '+(i*45)+'ms';
         pc.style.transform = 'translate('+(z.dx*f)+'px,'+(z.dy*f)+'px)';
         clearTimeout(pc._st);
@@ -37977,25 +38519,18 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
         lb.style.transitionDelay = '0s'; lb.style.opacity = 0;
       }
     });
-
     if(STATE.exploded){
       [true, false].forEach(function(side){
         var list = info.filter(function(x){ return x.left === side; }).sort(function(a,b){ return a.ey - b.ey; });
         list.forEach(function(x, k){
           var lb = rig.querySelector('.px-zlabel[data-i="'+x.i+'"]');
           var y = rh * 0.14 + k * ((rh * 0.68) / Math.max(1, list.length - 1));
-          lb.classList.add('col');
-          lb.style.transform = 'none';
-          lb.style.left = side ? '12px' : 'auto';
-          lb.style.right = side ? 'auto' : '12px';
-          lb.style.top = (y - 14) + 'px';
-          lb.style.transitionDelay = '1.0s';
-          lb.style.opacity = 1;
+          lb.classList.add('col'); lb.style.transform = 'none';
+          lb.style.left = side ? '12px' : 'auto'; lb.style.right = side ? 'auto' : '12px';
+          lb.style.top = (y - 14) + 'px'; lb.style.transitionDelay = '1.0s'; lb.style.opacity = 1;
           var ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
           ln.setAttribute('x1', side ? Math.min(185, rw*0.22) : Math.max(rw-185, rw*0.78));
-          ln.setAttribute('y1', y);
-          ln.setAttribute('x2', x.ex);
-          ln.setAttribute('y2', x.ey);
+          ln.setAttribute('y1', y); ln.setAttribute('x2', x.ex); ln.setAttribute('y2', x.ey);
           xl.appendChild(ln);
         });
       });
@@ -38009,13 +38544,13 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
       : 'Hover any assembly on the real bike to lift it, or click Explode View.';
   }
 
-  /* ================= Zone Chooser ================= */
   function openZoneChooser(z, zoneIdx){
     var d = STATE.curData;
     var figs = (z.figs || []).filter(function(f){ return d.views && d.views[f[0]]; });
     var st = catStats().find(function(x){ return x.cat === z.cat; });
     var card = $('px-zmenucard');
     var h = '<h4><span>'+esc(z.label.toUpperCase())+'</span><button type="button" class="px-btn sm" id="px-zmclose">×</button></h4>';
+    if(z.cat === 'Engine') h += '<button type="button" class="px-zmbtn" id="px-zm-eng" style="border-color:var(--ds-accent)"><span>⚙️ Inspect Internal Engine / CVT 3D Exploded View</span><small>Piston · Clutch · Gears</small></button>';
     h += '<button type="button" class="px-zmbtn" data-cat="'+esc(z.cat)+'"><span>📦 All '+esc(z.cat)+' Parts ('+esc(STATE.curModel)+')</span><small>'+(st?st.n+' parts · '+st.st+' in stock':'Open table')+'</small></button>';
     figs.forEach(function(f, idx){
       var v = d.views[f[0]];
@@ -38024,212 +38559,275 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
     });
     card.innerHTML = h;
     $('px-zmclose').onclick = function(){ $('px-zmenu').classList.remove('open'); };
-    card.querySelector('[data-cat]').onclick = function(){
-      $('px-zmenu').classList.remove('open');
-      openCategoryScreen(z.cat, zoneIdx);
-    };
+    var eb = $('px-zm-eng'); if(eb) eb.onclick = function(){ $('px-zmenu').classList.remove('open'); showStage('engine'); };
+    card.querySelector('[data-cat]').onclick = function(){ $('px-zmenu').classList.remove('open'); openCategoryScreen(z.cat, zoneIdx); };
     card.querySelectorAll('[data-fi]').forEach(function(b){
-      b.onclick = function(){
-        $('px-zmenu').classList.remove('open');
-        var f = figs[Number(b.dataset.fi)];
-        openFigureView(f[0], f[1]);
-      };
+      b.onclick = function(){ $('px-zmenu').classList.remove('open'); var f = figs[Number(b.dataset.fi)]; openFigureView(f[0], f[1]); };
     });
     $('px-zmenu').classList.add('open');
   }
 
-  /* ================= Billing Category Rail & EPC Parts Table ================= */
-  function buildRail(){
-    var rail = $('px-rail'); rail.innerHTML = '';
-    var st = catStats();
-    var show = STATE.railExpanded ? st : st.slice(0, 9);
-    show.forEach(function(s){
-      var el = document.createElement('div'); el.className = 'px-cat';
-      el.innerHTML = '<div class="cn">'+esc(s.cat)+'</div><div class="cc">'+s.n+' parts</div>'+
-        '<div class="cs '+(s.st>0?'ok':'no')+'"><i></i>'+(s.st>0?s.st+' in stock':'no stock')+'</div>';
-      el.onclick = function(){
-        var zi = (STATE.curData && STATE.curData.zones) ? STATE.curData.zones.findIndex(function(z){ return z.cat === s.cat; }) : -1;
-        openCategoryScreen(s.cat, zi);
-      };
-      rail.appendChild(el);
-    });
-    if(!STATE.railExpanded && st.length > 9){
-      var m = document.createElement('div'); m.className = 'px-cat';
-      m.innerHTML = '<div class="cn">+'+(st.length-9)+' more</div><div class="cc">All categories</div>';
-      m.onclick = function(){ STATE.railExpanded = true; buildRail(); };
-      rail.appendChild(m);
-    }
+  /* ================= STAGE 2: INTERNAL ENGINE / CVT 3D EXPLODED VIEW ================= */
+  function pickEngineId(){
+    var d = STATE.curData || {};
+    if(d.v2 && d.v2.engineCloseupId && STATE.enginesMeta[d.v2.engineCloseupId]) return d.v2.engineCloseupId;
+    var bt = d.bodyType || 'commuter_bike';
+    if(bt === 'scooter') return 'engine_scooter_cvt';
+    if(bt === 'sports_bike' || bt === 'adventure_bike' || /125|160|200|210|250|440|super|glamour|karizma|hunk|achiever/i.test(d.slug||'')) return 'engine_125cc_commuter';
+    return 'engine_100cc_sloper';
   }
 
+  function buildEngineStage(){
+    var eid = pickEngineId();
+    var eng = STATE.enginesMeta && STATE.enginesMeta[eid];
+    if(!eng){
+      $('px-engbox').innerHTML = '<div style="padding:20px;color:#475569">Internal engine exploded diagram loading…</div>';
+      return;
+    }
+    var box = $('px-engbox');
+    box.innerHTML = '<img src="'+esc(assetUrl(eng.img))+'" alt="'+esc(eng.title)+'">';
+    var right = $('px-engright');
+    var listHtml = '<div style="font-weight:800;font-size:14px;color:var(--ds-ink);margin-bottom:4px">'+esc(eng.title)+'</div>'+
+      '<div style="font-size:12px;color:var(--ds-muted);margin-bottom:10px">Click any numbered pin on the 3D exploded engine or any part below to view real Hero Part No, Revision Chain (A→B→C), Root Siblings & Stock.</div>';
+
+    (eng.pins || []).forEach(function(pin, idx){
+      var n = idx + 1;
+      var dot = document.createElement('div');
+      dot.className = 'px-v2pin';
+      dot.textContent = String(n);
+      dot.style.left = (pin.cx * 100) + '%';
+      dot.style.top = (pin.cy * 100) + '%';
+      dot.title = pin.label;
+      dot.onclick = function(){
+        var sec = right.querySelector('[data-epin="'+n+'"]');
+        if(sec){ sec.scrollIntoView({behavior:'smooth', block:'nearest'}); sec.style.borderColor='var(--ds-accent)'; }
+      };
+      box.appendChild(dot);
+
+      /* Prefer curated real engine parts that also fit STATE.curModel, then exact curated pin.topParts */
+      var showList = (pin.topParts || []).slice().sort(function(a, b){
+        var am = STATE.partIndex && STATE.partIndex[a.pn] && (STATE.partIndex[a.pn].m||[]).some(function(r){ return r[0]===STATE.curModel; }) ? 1 : 0;
+        var bm = STATE.partIndex && STATE.partIndex[b.pn] && (STATE.partIndex[b.pn].m||[]).some(function(r){ return r[0]===STATE.curModel; }) ? 1 : 0;
+        return bm - am;
+      }).slice(0, 4);
+      listHtml += '<div data-epin="'+n+'" style="border:1px solid var(--ds-stroke);border-radius:7px;padding:9px 11px;margin-bottom:8px;background:var(--ds-surface-alt)">'+
+        '<div style="font-weight:800;font-size:12.5px;color:var(--ds-ink);margin-bottom:5px"><span style="display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:#1769E0;color:#fff;font-size:11px;margin-right:6px">'+n+'</span>'+esc(pin.label)+'</div>';
+      showList.forEach(function(p){
+        listHtml += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-top:1px solid var(--ds-stroke);font-size:12px">'+
+          '<span><a href="#" data-epn="'+esc(p.pn)+'" style="font-family:Consolas,monospace;font-weight:800;color:var(--ds-accent);text-decoration:none">'+esc(p.pn)+'</a> · '+esc(p.desc)+'</span>'+
+          '<span style="white-space:nowrap;font-weight:700">'+inr(p.mrp)+' · '+(p.stock>0?'<span class="px-stok ok">'+p.stock+'</span>':'<span class="px-stok no">NIL</span>')+'</span></div>';
+      });
+      listHtml += '</div>';
+    });
+    right.innerHTML = listHtml;
+    right.querySelectorAll('a[data-epn]').forEach(function(a){
+      a.onclick = function(e){ e.preventDefault(); openPartCard(a.dataset.epn, assetUrl(eng.img)); };
+    });
+  }
+
+  /* ================= STAGE 4: OFFICIAL HERO MODEL SPECS ================= */
+  function buildSpecsStage(){
+    var box = $('px-specsbody');
+    var sp = (STATE.modelSpecs && (STATE.modelSpecs[STATE.curModel] || STATE.modelSpecs[STATE.curModel.replace(/ XTEC.*$/,'')])) || null;
+    if(!sp){
+      box.innerHTML = '<div class="px-spcard"><div class="k">Model Specifications</div><div class="v">Specs for '+esc(STATE.curModel)+' are available inside the Official Manual Figures tab.</div></div>';
+      return;
+    }
+    var labels = {
+      displacement:'Engine Displacement', max_power:'Max Power', max_torque:'Max Torque',
+      compression_ratio:'Compression Ratio', engine_oil_grade:'Engine Oil Grade',
+      engine_oil_capacity:'Engine Oil Capacity', oil_change_interval:'Oil Change Interval',
+      spark_plug:'Recommended Spark Plug', spark_plug_gap:'Spark Plug Gap',
+      valve_clearance:'Valve Clearance', battery:'Battery Specification',
+      headlamp:'Headlamp Bulb / Unit', fuel_tank_capacity:'Fuel Tank Capacity',
+      tyre_size_front:'Front Tyre Size', tyre_size_rear:'Rear Tyre Size',
+      tyre_pressure_front:'Front Tyre Pressure', tyre_pressure_rear:'Rear Tyre Pressure',
+      brake_front:'Front Brake', brake_rear:'Rear Brake', clutch:'Clutch Type',
+      transmission:'Transmission / Gearbox', kerb_weight:'Kerb Weight',
+      ground_clearance:'Ground Clearance', saddle_height:'Seat / Saddle Height', wheelbase:'Wheelbase'
+    };
+    box.innerHTML = Object.keys(labels).filter(function(k){ return !!sp[k]; }).map(function(k){
+      return '<div class="px-spcard"><div class="k">'+esc(labels[k])+'</div><div class="v">'+esc(sp[k])+'</div></div>';
+    }).join('');
+  }
+
+  /* ================= Bottom Category Rail & Footer ================= */
+  function buildRail(){
+    var rail = $('px-rail'), st = catStats();
+    var show = STATE.railExpanded ? st : st.slice(0, 9);
+    rail.innerHTML = show.map(function(c){
+      return '<div class="px-cat" data-cat="'+esc(c.cat)+'"><div class="cn">'+esc(c.cat)+'</div>'+
+        '<div class="cc">'+c.n+(c.n===1?' part':' parts')+'</div>'+
+        '<div class="cs '+(c.st?'ok':'no')+'"><i></i>'+(c.st ? c.st+' in stock' : 'no stock')+'</div></div>';
+    }).join('') + (st.length > 9 ? '<div class="px-cat" id="px-rail-more"><div class="cn">'+(STATE.railExpanded?'Show less':'+'+(st.length-9)+' more')+'</div><div class="cc">All categories</div></div>' : '');
+    rail.querySelectorAll('.px-cat[data-cat]').forEach(function(el){
+      el.onclick = function(){ openCategoryScreen(el.dataset.cat, null); };
+    });
+    var more = $('px-rail-more');
+    if(more) more.onclick = function(){ STATE.railExpanded = !STATE.railExpanded; buildRail(); };
+  }
+
+  function buildFooter(){
+    var d = STATE.curData, st = catStats();
+    var totN = st.reduce(function(a,b){ return a+b.n; }, 0);
+    var totS = st.reduce(function(a,b){ return a+b.st; }, 0);
+    $('px-foot').innerHTML =
+      '<span>Model: <b>'+esc(STATE.curModel)+'</b></span>'+
+      '<span>Billed parts: <b>'+totN+'</b> ('+totS+' in stock)</span>'+
+      '<span>Figures: <b>'+Object.keys(d.views||{}).length+'</b></span>'+
+      '<span>Catalogue: <b>'+(STATE.manifest?STATE.manifest.modelsCovered:99)+' Hero models · 10,433 revision chains · 3,497 root codes</b></span>'+
+      (STATE.stockDate ? '<span>Stock snapshot: <b>'+esc(STATE.stockDate)+'</b></span>' : '');
+  }
+
+  /* ================= Category Parts Table Overlay ================= */
   function openCategoryScreen(cat, zoneIdx){
     STATE.curCat = cat; STATE.curSub = 'All'; STATE.fPN = ''; STATE.fDesc = ''; STATE.fStock = 'All'; STATE.selParts.clear();
     $('px-fc-model').textContent = STATE.curModel;
-    $('px-fc-cat').textContent = cat === '__ALL__' ? 'ALL BILLED PARTS' : ('ASSEMBLY · ' + cat.toUpperCase());
-    $('px-fimg').src = assetUrl(STATE.curData.photo.small);
-    var svg = $('px-fmask');
-    svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none');
-    if(zoneIdx != null && zoneIdx >= 0 && STATE.curData.zones[zoneIdx]){
+    $('px-fc-cat').textContent = cat || 'ALL BILLED PARTS';
+    $('px-fimg').src = assetUrl(STATE.curData.v2 ? STATE.curData.v2.explodedImg : STATE.curData.photo.small);
+    var mask = $('px-fmask'); mask.innerHTML = '';
+    if(!STATE.curData.v2 && zoneIdx != null && STATE.curData.zones[zoneIdx]){
       var z = STATE.curData.zones[zoneIdx];
-      var pts = z.poly.map(function(p){ return (p[0]*100)+','+(p[1]*100); }).join(' ');
-      svg.innerHTML = '<path d="M0,0 H100 V100 H0 Z M'+z.poly.map(function(p){ return (p[0]*100)+' '+(p[1]*100); }).join(' L ')+' Z" fill="rgba(244,246,251,.82)" fill-rule="evenodd"></path>'+
-        '<polygon points="'+pts+'" fill="none" stroke="#1769E0" stroke-width=".65"></polygon>';
-    } else {
-      svg.innerHTML = '';
+      mask.setAttribute('viewBox', '0 0 100 100'); mask.setAttribute('preserveAspectRatio', 'none');
+      var poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      poly.setAttribute('points', z.poly.map(function(p){ return (p[0]*100)+','+(p[1]*100); }).join(' '));
+      poly.setAttribute('fill', 'rgba(23,105,224,0.22)'); poly.setAttribute('stroke', '#1769E0'); poly.setAttribute('stroke-width', '0.8');
+      mask.appendChild(poly);
     }
-    buildCatSubchips();
-    buildCatTable();
-    $('px-fig').classList.add('open');
+    buildSubChips(); buildPartsTable(); $('px-fig').classList.add('open');
   }
 
-  function buildCatSubchips(){
+  function listCatParts(){
+    var cs = catsNow(), out = [];
+    var cks = STATE.curCat ? [STATE.curCat] : Object.keys(cs);
+    cks.forEach(function(c){
+      var subs = cs[c] || {};
+      Object.keys(subs).forEach(function(sc){
+        subs[sc].forEach(function(p){ out.push(Object.assign({cat:c, sub:sc}, p)); });
+      });
+    });
+    return out.sort(function(a,b){ return (b.used||0) - (a.used||0); });
+  }
+
+  function buildSubChips(){
+    var ps = listCatParts(), map = {};
+    ps.forEach(function(p){ map[p.sub] = (map[p.sub]||0) + 1; });
+    var subs = ['All'].concat(Object.keys(map).sort(function(a,b){ return map[b] - map[a]; }));
     var box = $('px-subwrap'); box.innerHTML = '';
-    var subs = [];
-    if(STATE.curCat === '__ALL__'){
-      subs = Object.keys(catsNow()).sort();
-    } else {
-      subs = Object.keys(catsNow()[STATE.curCat] || {}).sort();
-    }
-    ['All'].concat(subs).forEach(function(s){
+    subs.forEach(function(s){
       var b = document.createElement('button'); b.type = 'button';
-      b.className = 'px-schip' + (s === STATE.curSub ? ' on' : '');
-      b.textContent = s;
-      b.onclick = function(){ STATE.curSub = s; buildCatSubchips(); buildCatTableBody(); };
+      b.className = 'px-schip' + (STATE.curSub === s ? ' on' : '');
+      b.textContent = s + (s === 'All' ? ' ('+ps.length+')' : ' ('+map[s]+')');
+      b.onclick = function(){ STATE.curSub = s; buildSubChips(); buildPartsTable(); };
       box.appendChild(b);
     });
   }
 
-  function currentCatRows(){
-    var cs = catsNow(), rows = [];
-    if(STATE.curCat === '__ALL__'){
-      Object.keys(cs).forEach(function(c){
-        if(STATE.curSub !== 'All' && c !== STATE.curSub) return;
-        Object.keys(cs[c]).forEach(function(sc){
-          cs[c][sc].forEach(function(p){ rows.push(Object.assign({cat:c, sub:sc}, p)); });
-        });
-      });
-    } else {
-      var subs = cs[STATE.curCat] || {};
-      Object.keys(subs).forEach(function(sc){
-        if(STATE.curSub !== 'All' && sc !== STATE.curSub) return;
-        subs[sc].forEach(function(p){ rows.push(Object.assign({cat:STATE.curCat, sub:sc}, p)); });
-      });
+  function buildPartsTable(){
+    var all = listCatParts();
+    var rows = all.filter(function(p){
+      if(STATE.curSub !== 'All' && p.sub !== STATE.curSub) return false;
+      if(STATE.fPN && p.pn.toUpperCase().indexOf(STATE.fPN) < 0) return false;
+      if(STATE.fDesc && (p.desc||'').toUpperCase().indexOf(STATE.fDesc) < 0) return false;
+      if(STATE.fStock === 'In' && !(p.stock > 0)) return false;
+      if(STATE.fStock === 'Out' && p.stock > 0) return false;
+      return true;
+    });
+    $('px-fc-n').textContent = ' · ' + rows.length + ' parts';
+    var tbl = $('px-ptable');
+    if(!tbl.dataset.headBuilt){
+      tbl.querySelector('thead').innerHTML =
+        '<tr><th></th><th>PART NO</th><th>DESCRIPTION</th><th>SUB-GROUP</th><th>MRP</th><th>STOCK</th><th>REV / ROOT</th><th>USED</th></tr>'+
+        '<tr><td></td><td><input id="px-fpn" placeholder="Part No…"></td><td><input id="px-fdesc" placeholder="Filter description…"></td><td></td><td></td>'+
+        '<td><select id="px-fstk"><option value="All">All</option><option value="In">In stock</option><option value="Out">NIL</option></select></td><td></td><td></td></tr>';
+      $('px-fpn').oninput = function(){ STATE.fPN = this.value.trim().toUpperCase(); buildPartsTable(); };
+      $('px-fdesc').oninput = function(){ STATE.fDesc = this.value.trim().toUpperCase(); buildPartsTable(); };
+      $('px-fstk').onchange = function(){ STATE.fStock = this.value; buildPartsTable(); };
+      tbl.dataset.headBuilt = '1';
     }
-    if(STATE.fPN) rows = rows.filter(function(p){ return p.pn.toUpperCase().indexOf(STATE.fPN) >= 0; });
-    if(STATE.fDesc) rows = rows.filter(function(p){ return p.desc.toUpperCase().indexOf(STATE.fDesc) >= 0; });
-    if(STATE.fStock === 'In') rows = rows.filter(function(p){ return p.stock > 0; });
-    if(STATE.fStock === 'No') rows = rows.filter(function(p){ return !(p.stock > 0); });
-    return rows.sort(function(a,b){ return (b.used||0) - (a.used||0); });
-  }
-
-  function buildCatTable(){
-    var th = $('px-ptable').querySelector('thead');
-    th.innerHTML = '<tr><th>PART NO</th><th>DESCRIPTION</th><th>MRP (INR)</th><th>STOCK</th><th>FITTED</th><th>SUB-CATEGORY</th></tr>'+
-      '<tr><td><input id="px-fpn" value="'+esc(STATE.fPN)+'" placeholder="Part no…"></td>'+
-      '<td><input id="px-fdesc" value="'+esc(STATE.fDesc)+'" placeholder="Description…"></td><td></td>'+
-      '<td><select id="px-fstk"><option value="All">All</option><option value="In">In stock</option><option value="No">NIL</option></select></td><td></td><td></td></tr>';
-    $('px-fpn').oninput = function(){ STATE.fPN = this.value.trim().toUpperCase(); buildCatTableBody(); };
-    $('px-fdesc').oninput = function(){ STATE.fDesc = this.value.trim().toUpperCase(); buildCatTableBody(); };
-    $('px-fstk').onchange = function(){ STATE.fStock = this.value; buildCatTableBody(); };
-    buildCatTableBody();
-  }
-
-  function buildCatTableBody(){
-    var rows = currentCatRows(), tb = $('px-ptable').querySelector('tbody');
+    var tb = tbl.querySelector('tbody');
     tb.innerHTML = rows.map(function(p){
-      var sel = STATE.selParts.has(p.pn) ? ' class="sel"' : '';
-      return '<tr data-pn="'+esc(p.pn)+'"'+sel+'><td><a href="#" data-pn="'+esc(p.pn)+'">'+esc(p.pn)+'</a></td>'+
-        '<td class="desc">'+esc(p.desc)+(p.labour?'<div class="px-fnl">Labour: '+esc(p.labour)+'</div>':'')+'</td>'+
+      var chk = STATE.selParts.has(p.pn) ? ' checked' : '';
+      var pi = STATE.partIndex && STATE.partIndex[p.pn];
+      var badges = '';
+      if(pi && pi.sn){
+        badges += (pi.sl && pi.sl !== p.pn)
+          ? '<span class="px-pill sup">Changed '+pi.sn+'x</span>'
+          : '<span class="px-pill lat">Latest ('+pi.sn+'x)</span>';
+      }
+      if(pi && pi.rc > 1) badges += '<span class="px-pill root">Root x'+pi.rc+'</span>';
+      return '<tr data-pn="'+esc(p.pn)+'"'+(chk?' class="sel"':'')+'>'+
+        '<td><input type="checkbox"'+chk+'></td>'+
+        '<td><a href="#" data-pn="'+esc(p.pn)+'">'+esc(p.pn)+'</a></td>'+
+        '<td class="desc">'+esc(p.desc)+'</td>'+
+        '<td>'+esc(p.sub)+'</td>'+
         '<td>'+inr(p.mrp)+'</td>'+
-        '<td><span class="px-stok '+(p.stock>0?'ok':'no')+'">'+(p.stock>0?p.stock:'NIL')+'</span></td>'+
-        '<td>'+(p.used||0)+'×</td><td>'+esc(p.sub)+'</td></tr>';
+        '<td>'+(p.stock>0?'<span class="px-stok ok">'+p.stock+'</span>':'<span class="px-stok no">NIL</span>')+'</td>'+
+        '<td>'+(badges || '—')+'</td>'+
+        '<td>'+(p.used||0)+'×</td></tr>';
     }).join('');
     tb.querySelectorAll('tr').forEach(function(tr){
-      tr.onclick = function(e){
-        if(e.target.closest('a')) return;
-        var pn = tr.dataset.pn;
-        if(STATE.selParts.has(pn)) STATE.selParts.delete(pn); else STATE.selParts.add(pn);
-        tr.classList.toggle('sel', STATE.selParts.has(pn));
+      var pn = tr.dataset.pn, cb = tr.querySelector('input[type=checkbox]'), lk = tr.querySelector('a');
+      cb.onclick = function(e){
+        e.stopPropagation();
+        if(cb.checked) STATE.selParts.add(pn); else STATE.selParts.delete(pn);
+        tr.classList.toggle('sel', cb.checked);
         updateSelBtn();
       };
+      lk.onclick = function(e){ e.preventDefault(); e.stopPropagation(); openPartCard(pn, ''); };
+      tr.onclick = function(){ openPartCard(pn, ''); };
     });
-    tb.querySelectorAll('a').forEach(function(a){
-      a.onclick = function(e){ e.preventDefault(); openPartCard(a.dataset.pn); };
-    });
-    var st = rows.filter(function(p){ return p.stock > 0; }).length;
-    $('px-fc-n').textContent = ' · ' + rows.length + ' parts';
-    $('px-fstat').innerHTML = '<span><b>'+rows.length+'</b> parts</span><span><b>'+st+'</b> in stock</span><span>Click any row to multi-select; click a Part No for full EPC card & live 4-branch stock.</span>';
+    var inS = rows.filter(function(r){ return r.stock > 0; }).length;
+    $('px-fstat').innerHTML = '<span>Showing <b>'+rows.length+'</b> of '+all.length+' parts</span><span>In stock: <b style="color:var(--ds-green)">'+inS+'</b></span><span>Click any part for Real Look, Revision History (A→B→C) & Same Root Code Siblings.</span>';
     updateSelBtn();
   }
 
   function updateSelBtn(){
-    var b = $('px-btn-checksel');
-    if(STATE.selParts.size > 0){
-      b.style.display = 'inline-block';
-      b.textContent = '🔎 Check '+STATE.selParts.size+' in Part Finder';
-    } else {
-      b.style.display = 'none';
-    }
+    var btn = $('px-btn-checksel');
+    btn.style.display = STATE.selParts.size > 0 ? 'inline-block' : 'none';
+    btn.textContent = 'Check Stock in Part Finder ('+STATE.selParts.size+')';
   }
 
-  /* ================= Official Manual EPC Figures & Callouts ================= */
-  function openFigureView(vkey, emph){
-    STATE.curView = vkey;
-    STATE.emph = new Set(emph || []);
-    STATE.selN = (emph && emph.length) ? emph[0] : null;
-    STATE.vZoom = 1;
+  /* ================= STAGE 3: Official Manual Figures & Callout Hotspots ================= */
+  function openFigureView(viewKey, emphArr){
+    STATE.curView = viewKey; STATE.selN = null; STATE.emph = new Set(emphArr || []);
     showStage('views');
   }
 
   function buildViewTabs(){
-    var d = STATE.curData; if(!d) return;
-    var bar = $('px-vtabs'); bar.innerHTML = '';
-    var pref = ['dash','top','left','right','oil','aircl','batt','fuse','spark','chain','bfront','rbrake','ftsig','tsbulb','rtsig','seatlock','fuelfiller','lbodycover'];
-    var keys = Object.keys(d.views || {});
-    keys.sort(function(a,b){
-      var ia = pref.indexOf(a), ib = pref.indexOf(b);
-      return (ia<0?99:ia) - (ib<0?99:ib);
-    });
-    keys.forEach(function(vk){
+    var vs = (STATE.curData && STATE.curData.views) || {};
+    var box = $('px-vtabs'); box.innerHTML = '';
+    Object.keys(vs).forEach(function(k){
       var b = document.createElement('button'); b.type = 'button';
-      b.className = 'px-vtab' + (vk === STATE.curView ? ' on' : '');
-      var lbl = (d.views[vk].title || vk).split('—')[0].trim();
-      b.textContent = lbl;
-      b.onclick = function(){ STATE.curView = vk; STATE.selN = null; STATE.emph = new Set(); STATE.vZoom = 1; buildViewTabs(); buildView(); };
-      bar.appendChild(b);
+      b.className = 'px-vtab' + (k === STATE.curView ? ' on' : '');
+      b.textContent = (vs[k].title || k).split('—')[0].trim().toUpperCase();
+      b.onclick = function(){ STATE.curView = k; STATE.selN = null; STATE.emph.clear(); buildViewTabs(); buildView(); };
+      box.appendChild(b);
     });
   }
 
-  var chipTimer = null;
   function buildView(){
-    var d = STATE.curData; if(!d || !d.views[STATE.curView]) return;
-    var V = d.views[STATE.curView];
-    var sc = $('px-vscroll'), box = $('px-vimgbox');
-    var availW = sc.clientWidth;
-    if(availW < 60){ requestAnimationFrame(buildView); return; }
-    var base = Math.min(availW - 64, V.w || 1000);
-    window.__pxVBase = base;
-    box.innerHTML = '<img alt="" id="px-vimg" src="'+assetUrl(V.img)+'" style="width:'+Math.round(base*STATE.vZoom)+'px">';
+    var V = STATE.curData && STATE.curData.views && STATE.curData.views[STATE.curView];
+    if(!V) return;
+    STATE.vZoom = 1;
+    var box = $('px-vimgbox');
+    box.innerHTML = '<img id="px-vimg" src="'+esc(assetUrl(V.img))+'" alt="'+esc(V.title||STATE.curView)+'">';
     var img = $('px-vimg');
+    var wrapW = Math.max(420, ($('px-vscroll').clientWidth || 720) - 24);
+    var baseW = Math.min(V.w || 900, wrapW);
+    img.style.width = baseW + 'px';
+    window.__pxVBase = baseW;
 
-    function hideChips(){
-      clearTimeout(chipTimer);
-      chipTimer = setTimeout(function(){
-        box.querySelectorAll('.px-hotchip').forEach(function(ch){
-          if(!ch.dataset.stick && !ch.matches(':hover')) ch.remove();
-        });
-      }, 240);
-    }
-    function showChip(c, sx, sy, stick){
-      clearTimeout(chipTimer);
-      box.querySelectorAll('.px-hotchip').forEach(function(ch){ if(!ch.dataset.stick) ch.remove(); });
-      if(box.querySelector('.px-hotchip[data-n="'+c.n+'"]')) return;
-      var chip = document.createElement('div'); chip.className = 'px-hotchip';
-      chip.dataset.n = c.n; if(stick) chip.dataset.stick = '1';
+    function hideChips(){ box.querySelectorAll('.px-hotchip').forEach(function(c){ c.remove(); }); }
+    function showChip(c, sx, sy, pin){
+      if(!pin) hideChips();
+      var name = ((V.legend && V.legend[String(c.n)]) || '').trim() || ('Ref #' + c.n);
+      var chip = document.createElement('div');
+      chip.className = 'px-hotchip';
       chip.style.left = (c.x * sx) + 'px'; chip.style.top = (c.y * sy) + 'px';
-      var name = (V.legend && V.legend[String(c.n)]) || '';
       chip.innerHTML = '<b>'+c.n+'</b>' + (c.pn ? '<a>'+esc(c.pn)+'</a><small>'+esc(name)+'</small>' : '<small>'+esc(name)+' · not in billed tree</small>');
       var a = chip.querySelector('a');
-      if(a) a.onclick = function(e){ e.stopPropagation(); openPartCard(c.pn); };
+      if(a) a.onclick = function(e){ e.stopPropagation(); openPartCard(c.pn, ''); };
       chip.onmouseleave = hideChips;
       box.appendChild(chip);
     }
@@ -38291,7 +38889,7 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
       };
     });
     leg.querySelectorAll('tbody a').forEach(function(a){
-      a.onclick = function(e){ e.preventDefault(); openPartCard(a.dataset.pn); };
+      a.onclick = function(e){ e.preventDefault(); openPartCard(a.dataset.pn, ''); };
     });
   }
 
@@ -38303,61 +38901,297 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
     if(window.__pxPlaceHotspots) window.__pxPlaceHotspots();
   }
 
-  /* ================= EPC Part Detail Card + Live 4-Branch Stock ================= */
-  function openPartCard(pn){
-    STATE.activePartPn = pn;
-    var p = findPartInModel(pn) || {pn:pn, desc:'', mrp:null, stock:0, labour:'', used:0, sub:''};
-    var e = (STATE.partIndex && STATE.partIndex[pn]) || {d:p.desc, m:[]};
-    $('px-ppn').textContent = pn;
-    $('px-ppd').textContent = e.d || p.desc || 'Hero Genuine Part';
-    $('px-p-livestk').textContent = 'Checking live outlet stock…';
+  /* ================= UPGRADED HERO PART INTELLIGENCE CARD ================= */
+  function openPartCard(pn, explicitVisualUrl){
+    var up = String(pn||'').trim().toUpperCase();
+    if(!up) return;
+    STATE.activePartPn = up;
+    var p = findPartInModel(up) || {pn:up, desc:'', mrp:null, stock:0, labour:'', used:0, cat:'', sub:''};
+    var e = (STATE.partIndex && STATE.partIndex[up]) || {d:p.desc, m:[]};
+    var parsed = extractHeroRoot(up);
+    var r5 = e.r || parsed.r5;
+    var m3 = e.mc3 || parsed.m3;
+    STATE.activeModelCode3 = m3;
 
+    $('px-ppn').textContent = up;
+    $('px-ppd').textContent = e.d || p.desc || 'Hero Genuine Part';
+    $('px-p-rootbadge').innerHTML = r5
+      ? ('Root Code: <b style="font-family:Consolas,monospace;color:var(--ds-accent)">'+esc(r5)+'</b>' + (m3 ? ' · Model Code: <b>'+esc(m3)+'</b>' : ''))
+      : 'Local / Special Code';
+
+    /* 1. HOW IT LOOKS IN REAL — 3D visual + authenticated real workshop scanned photo */
+    var vis3d = explicitVisualUrl || findVisualForPart(up, p.cat || e.c, e.d || p.desc);
+    var box3d = $('px-pv-3d');
+    if(vis3d){
+      $('px-pv-3d-img').src = vis3d;
+      $('px-pv-3d-cap').textContent = '3D Part Visual (' + (p.cat || e.c || 'Hero') + ')';
+      box3d.style.display = 'block';
+    } else {
+      box3d.style.display = 'none';
+    }
+
+    var boxScan = $('px-pv-scan');
+    boxScan.style.display = 'none';
+    if(e.ph && typeof window.sbFetch === 'function' && hasLiveSbSession()){
+      if(STATE.blobUrlCache[e.ph]){
+        $('px-pv-scan-img').src = STATE.blobUrlCache[e.ph];
+        boxScan.style.display = 'block';
+      } else {
+        window.sbFetch('/storage/v1/object/authenticated/' + e.ph).then(function(res){
+          return res && res.ok ? res.blob() : null;
+        }).then(function(blob){
+          if(!blob || STATE.activePartPn !== up) return;
+          var u = URL.createObjectURL(blob);
+          STATE.blobUrlCache[e.ph] = u;
+          $('px-pv-scan-img').src = u;
+          boxScan.style.display = 'block';
+        }).catch(function(){});
+      }
+    }
+
+    /* Core specs & billing lifecycle */
     var brStr = '';
     if(e.b && Object.keys(e.b).length){
       brStr = Object.keys(e.b).map(function(k){ return k+': '+e.b[k]; }).join(' · ');
     }
+    var lifecycle = [];
+    if(e.fu) lifecycle.push('First billed ' + e.fu);
+    if(e.lb) lifecycle.push('Last billed ' + e.lb);
+    if(e.tq) lifecycle.push(e.tq.toLocaleString('en-IN') + ' total qty');
     var fields = [
-      ['PART NO', pn],
+      ['PART NO', up],
       ['DESCRIPTION', e.d || p.desc || '—'],
-      ['MRP (INR)', inr(p.mrp)],
-      ['OUR STOCK', (p.stock>0 ? p.stock+' pcs' : 'NIL') + (brStr ? ' ('+brStr+')' : '') + (STATE.stockDate ? ' · as on '+STATE.stockDate : '')],
-      ['LINKED LABOUR', p.labour || '—'],
-      ['FITTED ON MODEL', (p.used||0) + ' times ('+STATE.curModel+')'],
-      ['CATEGORY', (p.cat||'') + (p.sub ? ' / '+p.sub : '') || '—']
+      ['MRP / GST', inr(p.mrp) + (e.gst != null ? ' (' + e.gst + '% GST)' : '')],
+      ['OUR 4-BRANCH STOCK', (p.stock>0 ? p.stock+' pcs' : 'NIL') + (brStr ? ' ('+brStr+')' : '') + (STATE.stockDate ? ' · '+STATE.stockDate : '')],
+      ['CATEGORY', ((p.cat||e.c||'') + ((p.sub||e.sc) ? ' / '+(p.sub||e.sc) : '')) || '—'],
+      ['LINKED LABOUR', p.labour || e.l || '—'],
+      ['BILLING HISTORY', lifecycle.length ? lifecycle.join(' · ') : ((p.used||0) + ' times fitted on ' + (STATE.curModel||'Hero'))]
     ];
+    if(e.alt) fields.push(['ALTERNATE PART NO', e.alt]);
     $('px-pfields').innerHTML = fields.map(function(r){ return '<div>'+esc(r[0])+'</div><div>'+esc(r[1])+'</div>'; }).join('');
 
-    function drawUsed(q){
-      var ms = (e.m || []).filter(function(r){ return !q || String(r[0]).toUpperCase().indexOf(q) >= 0; });
-      $('px-pusedtitle').textContent = 'USED ON MODELS — ' + ms.length + ' of ' + (e.m||[]).length + ' Hero models';
-      $('px-pusedbody').innerHTML = ms.map(function(r){
-        return '<tr><td style="font-weight:700">'+esc(r[0])+'</td><td>'+inr(r[1])+'</td>'+
-          '<td>'+(r[2]>0?'<span class="px-stok ok">'+r[2]+'</span>':'<span class="px-stok no">NIL</span>')+'</td></tr>';
-      }).join('');
+    /* Manual Wear-Part Failure Consequence (if matched) */
+    var consBox = $('px-pcons');
+    var dUp = String(e.d || p.desc || '').toUpperCase();
+    var cHit = (STATE.consequences || []).find(function(c){
+      var cp = c.part.toUpperCase();
+      return (cp.indexOf('BRAKE')>=0 && (dUp.indexOf('BRAKE')>=0 || dUp.indexOf('PAD SET')>=0 || dUp.indexOf('SHOE')>=0)) ||
+             (cp.indexOf('CHAIN')>=0 && dUp.indexOf('CHAIN')>=0) ||
+             (cp.indexOf('SPARK')>=0 && dUp.indexOf('SPARK PLUG')>=0) ||
+             (cp.indexOf('AIR')>=0 && dUp.indexOf('AIR')>=0 && dUp.indexOf('FILTER')>=0) ||
+             (cp.indexOf('CLUTCH')>=0 && dUp.indexOf('CLUTCH')>=0) ||
+             (cp.indexOf('OIL')>=0 && dUp.indexOf('OIL')>=0);
+    });
+    if(cHit){
+      consBox.textContent = '⚠ If skipped (' + cHit.part + ' · ' + cHit.manuals + ' Hero manuals): ' + cHit.consequences;
+      consBox.style.display = 'block';
+    } else {
+      consBox.style.display = 'none';
     }
-    var qEl = $('px-pusedq'); qEl.value = '';
-    qEl.oninput = function(){ drawUsed(this.value.trim().toUpperCase()); };
-    drawUsed('');
+
+    /* 2. PART CHANGE / SUPERSESSION TIMELINE (A -> B -> C -> D) */
+    $('px-psup-cnt').textContent = '';
+    $('px-psup-banner').className = 'px-sup-banner none';
+    $('px-psup-banner').textContent = 'Checking Hero part revision chain…';
+    $('px-pchain').style.display = 'none';
+    fetchSupShard(up).then(function(shard){
+      if(STATE.activePartPn !== up) return;
+      var ch = shard && shard[up];
+      if(!ch || !ch.hops || ch.hops.length < 2){
+        $('px-psup-cnt').textContent = '0 changes';
+        $('px-psup-banner').className = 'px-sup-banner none';
+        $('px-psup-banner').textContent = 'Original Hero Part No — no subsequent part-number change recorded in Hero supersession master.';
+        $('px-pchain').style.display = 'none';
+        return;
+      }
+      /* Backfill description, MRP & 3D part visual when viewing an older superseded Hero Part No */
+      var curHop = ch.hops[ch.pos] || ch.hops[0];
+      if(curHop){
+        if(curHop.d && (!e.d || $('px-ppd').textContent === 'Hero Genuine Part')){
+          $('px-ppd').textContent = curHop.d;
+          var fd = $('px-pfields').children;
+          if(fd[3] && fd[3].textContent === '—') fd[3].textContent = curHop.d;
+        }
+        if(curHop.mrp != null){
+          var fd2 = $('px-pfields').children;
+          if(fd2[5] && fd2[5].textContent.indexOf('—') === 0) fd2[5].textContent = inr(curHop.mrp);
+        }
+        if($('px-pv-3d').style.display === 'none' && curHop.d){
+          var fv = findVisualForPart(up, 'Engine', curHop.d);
+          if(fv){ $('px-pv-3d-img').src = fv; $('px-pv-3d-cap').textContent = '3D Part Visual'; $('px-pv-3d').style.display = 'block'; }
+        }
+      }
+      var nCh = ch.n || (ch.hops.length - 1);
+      $('px-psup-cnt').textContent = 'Changed ' + nCh + (nCh===1 ? ' time' : ' times') + ' (' + ch.hops.length + ' revisions)';
+      if(ch.isLat){
+        $('px-psup-banner').className = 'px-sup-banner latest';
+        $('px-psup-banner').innerHTML = '<span>✓ LATEST ACTIVE HERO PART NO — changed <b>'+nCh+' '+(nCh===1?'time':'times')+'</b> from original <code>'+esc(ch.hops[0].pn)+'</code></span>';
+      } else {
+        $('px-psup-banner').className = 'px-sup-banner changed';
+        $('px-psup-banner').innerHTML = '<span>⚠ SUPERSEDED PART — changed <b>'+nCh+' '+(nCh===1?'time':'times')+'</b>. Latest Hero Part No is <b style="font-family:Consolas,monospace">'+esc(ch.lat)+'</b></span>'+
+          '<button type="button" class="px-btn sm pri" id="px-jump-lat">Open Latest ('+esc(ch.lat)+')</button>';
+        var jl = $('px-jump-lat');
+        if(jl) jl.onclick = function(){ openPartCard(ch.lat, ''); };
+      }
+      var chainHtml = ch.hops.map(function(hp, idx){
+        var isCur = hp.pn === up, isLat = idx === ch.hops.length - 1;
+        var letter = String.fromCharCode(65 + idx);
+        var tag = isLat ? 'LATEST' : (idx===0 ? 'ORIGINAL' : 'REV '+letter);
+        return (idx > 0 ? '<div class="px-harrow">→</div>' : '') +
+          '<div class="px-hop'+(isCur?' cur':'')+(isLat?' lat':'')+'" data-hpn="'+esc(hp.pn)+'">'+
+            '<div class="hstep"><span>STEP '+letter+' · '+tag+'</span>'+(isCur?'<span style="color:var(--ds-accent)">YOU ARE HERE</span>':'')+'</div>'+
+            '<div class="hpn">'+esc(hp.pn)+'</div>'+
+            '<div class="hmeta">'+inr(hp.mrp)+' · '+(hp.s>0?'<span style="color:var(--ds-green);font-weight:800">'+hp.s+' in stock</span>':'NIL')+(hp.mc?' · '+hp.mc+' models':'')+'</div>'+
+          '</div>';
+      }).join('');
+      var chBox = $('px-pchain');
+      chBox.innerHTML = chainHtml;
+      chBox.style.display = 'flex';
+      chBox.querySelectorAll('.px-hop').forEach(function(el){
+        el.onclick = function(){ if(el.dataset.hpn !== up) openPartCard(el.dataset.hpn, ''); };
+      });
+    });
+
+    /* 3. WHERE IT FITS + SAME ROOT PART NO SIBLINGS */
+    STATE.activeRootMode = 'used';
+    STATE.activeRootRows = [];
+    $('px-pusedq').value = '';
+    $('px-ptab-used').textContent = 'Where It Fits (' + (e.m||[]).length + ' models)';
+    $('px-ptab-root').textContent = r5 ? ('Same Root ' + r5 + ' (…)') : 'Same Root Part No (—)';
+    $('px-ptab-root-fam').style.display = 'none';
+    $('px-ptab-root-stk').style.display = 'none';
+    setPartCardTab('used');
+
+    if(r5){
+      fetchRootShard(r5).then(function(shard){
+        if(STATE.activePartPn !== up) return;
+        var rows = (shard && shard[r5]) || [];
+        STATE.activeRootRows = rows;
+        var famCnt = rows.filter(function(r){ return m3 && r.m3 === m3; }).length;
+        var stkCnt = rows.filter(function(r){ return r.s > 0; }).length;
+        $('px-ptab-root').textContent = 'Same Root ' + r5 + ' (' + rows.length + ' parts)';
+        if(famCnt > 1){ $('px-ptab-root-fam').textContent = 'Same Model Code ' + m3 + ' (' + famCnt + ')'; $('px-ptab-root-fam').style.display = 'inline-block'; }
+        if(stkCnt > 0){ $('px-ptab-root-stk').textContent = 'Root In Stock (' + stkCnt + ')'; $('px-ptab-root-stk').style.display = 'inline-block'; }
+        if(STATE.activeRootMode !== 'used') drawPartCardSubtable();
+      });
+    }
+
     $('px-pmask').classList.add('open');
 
     /* Live 4-outlet stock RPC via Sehgal Hero Supabase */
+    $('px-p-livestk').textContent = 'Checking live outlet stock…';
+    $('px-p-livestk').style.color = 'var(--ds-muted)';
     if(typeof window.sbRpc === 'function' && hasLiveSbSession()){
-      window.sbRpc('hero_mp_stock', {p_pn: pn}).then(function(res){
-        if(STATE.activePartPn !== pn) return;
+      window.sbRpc('hero_mp_stock', {p_pn: up}).then(function(res){
+        if(STATE.activePartPn !== up) return;
         if(res && res.summary){
-          var qty = res.summary.totalQty || 0;
-          var outs = res.summary.outlets || 0;
+          var qty = res.summary.totalQty || 0, outs = res.summary.outlets || 0;
           $('px-p-livestk').textContent = qty > 0
             ? ('Live: ' + qty + ' pcs across ' + outs + ' outlets (' + (res.stockDate||'today') + ')')
             : ('Live: 0 stock at our outlets (' + (res.stockDate||'latest') + ')');
           $('px-p-livestk').style.color = qty > 0 ? 'var(--ds-green)' : 'var(--ds-red)';
-        } else {
-          $('px-p-livestk').textContent = 'Live stock ready';
-        }
-      }).catch(function(){ $('px-p-livestk').textContent = 'Stored snapshot'; });
+        } else { $('px-p-livestk').textContent = 'Live stock ready'; }
+      }).catch(function(){ $('px-p-livestk').textContent = p.stock > 0 ? (p.stock + ' pcs (snapshot)') : 'NIL (snapshot)'; });
     } else {
       $('px-p-livestk').textContent = p.stock > 0 ? (p.stock + ' pcs (snapshot)') : 'NIL (snapshot)';
     }
+  }
+
+  function setPartCardTab(mode){
+    STATE.activeRootMode = mode;
+    ['used','root','root-fam','root-stk'].forEach(function(k){
+      var b = $('px-ptab-'+k); if(b) b.classList.toggle('on', k === mode);
+    });
+    $('px-ptbl-used').style.display = (mode === 'used') ? 'block' : 'none';
+    $('px-ptbl-root').style.display = (mode !== 'used') ? 'block' : 'none';
+    drawPartCardSubtable();
+  }
+
+  function drawPartCardSubtable(){
+    var q = ($('px-pusedq').value || '').trim().toUpperCase();
+    var up = STATE.activePartPn;
+    var e = (STATE.partIndex && STATE.partIndex[up]) || {m:[]};
+    if(STATE.activeRootMode === 'used'){
+      var ms = (e.m || []).filter(function(r){ return !q || String(r[0]).toUpperCase().indexOf(q) >= 0; });
+      var tb = $('px-pusedbody');
+      tb.innerHTML = ms.length ? ms.map(function(r){
+        return '<tr data-jumpmodel="'+esc(r[0])+'"><td style="font-weight:700;color:var(--ds-accent)">'+esc(r[0])+'</td><td>'+inr(r[1])+'</td>'+
+          '<td>'+(r[2]>0?'<span class="px-stok ok">'+r[2]+'</span>':'<span class="px-stok no">NIL</span>')+'</td></tr>';
+      }).join('') : '<tr><td colspan="3" style="color:var(--ds-muted)">Not billed in local model_part_tree yet (All-India / superseded part — check Revision Chain or Root Siblings).</td></tr>';
+      tb.querySelectorAll('tr[data-jumpmodel]').forEach(function(tr){
+        tr.onclick = function(){ $('px-pmask').classList.remove('open'); selectByModelName(tr.dataset.jumpmodel); };
+      });
+    } else {
+      var rows = (STATE.activeRootRows || []).filter(function(r){
+        if(STATE.activeRootMode === 'root-fam' && r.m3 !== STATE.activeModelCode3) return false;
+        if(STATE.activeRootMode === 'root-stk' && !(r.s > 0)) return false;
+        if(!q) return true;
+        return r.pn.indexOf(q)>=0 || (r.d||'').toUpperCase().indexOf(q)>=0 || (r.m3||'').indexOf(q)>=0 || (r.ms||[]).some(function(m){ return m.toUpperCase().indexOf(q)>=0; });
+      });
+      var rtb = $('px-prootbody');
+      rtb.innerHTML = rows.slice(0, 120).map(function(r){
+        var cur = r.pn === up ? ' class="sel"' : '';
+        var fitStr = (r.ms && r.ms.length) ? (r.ms.slice(0,3).join(', ') + (r.mc > 3 ? ' +'+(r.mc-3) : '')) : 'All-India Hero catalog';
+        var stHtml = r.sup ? ('<span class="px-pill sup">→ '+esc(r.sup)+'</span>') : '<span class="px-pill lat">Active</span>';
+        return '<tr'+cur+' data-rpn="'+esc(r.pn)+'">'+
+          '<td><a href="#" data-rpn="'+esc(r.pn)+'">'+esc(r.pn)+'</a></td>'+
+          '<td style="font-family:Consolas,monospace;font-weight:700">'+esc(r.m3||'—')+'</td>'+
+          '<td class="desc">'+esc(r.d||'—')+'</td>'+
+          '<td class="desc" style="font-size:11.5px;color:var(--ds-muted)">'+esc(fitStr)+'</td>'+
+          '<td>'+inr(r.mrp)+'</td>'+
+          '<td>'+(r.s>0?'<span class="px-stok ok">'+r.s+'</span>':'<span class="px-stok no">NIL</span>')+'</td>'+
+          '<td>'+stHtml+'</td></tr>';
+      }).join('') || '<tr><td colspan="7" style="color:var(--ds-muted)">No matching root-code sibling parts.</td></tr>';
+      rtb.querySelectorAll('tr[data-rpn]').forEach(function(tr){
+        tr.onclick = function(ev){ ev.preventDefault(); if(tr.dataset.rpn !== up) openPartCard(tr.dataset.rpn, ''); };
+      });
+    }
+  }
+
+  /* ================= Global Part / Old Part / Root Code Quick Search ================= */
+  var gSearchTimer = null;
+  function runGlobalSearch(raw){
+    var drop = $('px-gdrop');
+    var q = String(raw||'').trim().toUpperCase();
+    if(q.length < 3){ drop.classList.remove('open'); drop.innerHTML = ''; return; }
+    var qNorm = q.replace(/[^A-Z0-9]/g, '');
+    var hits = [];
+    var pi = STATE.partIndex || {};
+    var keys = Object.keys(pi);
+    for(var i=0; i<keys.length && hits.length<18; i++){
+      var pn = keys[i], e = pi[pn];
+      if(pn.indexOf(qNorm)>=0 || (e.d||'').toUpperCase().indexOf(q)>=0 || (e.r && e.r === qNorm)){
+        hits.push({pn:pn, d:e.d||'', s:e.s||0, sn:e.sn||0, sl:e.sl||'', r:e.r||'', rc:e.rc||0, mc:(e.m||[]).length});
+      }
+    }
+    /* Also check supersession shard if query looks like an old superseded Hero Part No! */
+    var supP = (qNorm.length >= 6) ? fetchSupShard(qNorm) : Promise.resolve({});
+    supP.then(function(sh){
+      if(sh && sh[qNorm] && !hits.some(function(h){ return h.pn === qNorm; })){
+        var ch = sh[qNorm];
+        var h0 = ch.hops && ch.hops[ch.pos] || {};
+        hits.unshift({pn:qNorm, d:h0.d||'Superseded Hero Part', s:h0.s||0, sn:ch.n||1, sl:ch.lat||'', r:extractHeroRoot(qNorm).r5, rc:0, mc:h0.mc||0});
+      }
+      if(!hits.length){
+        drop.innerHTML = '<div class="px-gdrow"><span>No match for "'+esc(q)+'"</span></div>';
+      } else {
+        drop.innerHTML = hits.slice(0, 15).map(function(h){
+          return '<div class="px-gdrow" data-gpn="'+esc(h.pn)+'"><div><b>'+esc(h.pn)+'</b>'+
+            (h.sn ? '<span class="px-pill sup">Changed '+h.sn+'x</span>' : '')+
+            (h.rc>1 ? '<span class="px-pill root">Root '+esc(h.r)+' ×'+h.rc+'</span>' : '')+
+            '<small>'+esc(h.d)+(h.mc?' · Fits '+h.mc+' models':'')+'</small></div>'+
+            '<span class="px-stok '+(h.s>0?'ok':'no')+'">'+(h.s>0?h.s+' stk':'NIL')+'</span></div>';
+        }).join('');
+        drop.querySelectorAll('.px-gdrow[data-gpn]').forEach(function(row){
+          row.onclick = function(){
+            drop.classList.remove('open');
+            $('px-gsearch-in').value = '';
+            openPartCard(row.dataset.gpn, '');
+          };
+        });
+      }
+      drop.classList.add('open');
+    });
   }
 
   /* ================= Model Picker Modal ================= */
@@ -38368,7 +39202,7 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
   }
   function renderModelPicker(){
     if(!STATE.manifest) return;
-    var segs = ['All', 'Commuter Bikes', 'Scooters', 'Executive & Sports', 'Adventure & 440cc', 'Electric & Heritage'];
+    var segs = ['All', '3D Flagship (Top 13)', 'Commuter Bikes', 'Scooters', 'Executive & Sports', 'Adventure & 440cc', 'Electric & Heritage'];
     var sb = $('px-mseg'); sb.innerHTML = '';
     segs.forEach(function(s){
       var b = document.createElement('button'); b.type = 'button';
@@ -38379,7 +39213,8 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
     });
     var q = ($('px-msearch').value || '').trim().toUpperCase();
     var list = STATE.manifest.visuals.filter(function(v){
-      if(STATE.segFilter !== 'All' && v.segment !== STATE.segFilter) return false;
+      if(STATE.segFilter === '3D Flagship (Top 13)'){ if(!v.hasV2) return false; }
+      else if(STATE.segFilter !== 'All' && v.segment !== STATE.segFilter) return false;
       if(!q) return true;
       return v.title.toUpperCase().indexOf(q)>=0 || v.family.toUpperCase().indexOf(q)>=0 ||
         v.models.some(function(m){ return m.toUpperCase().indexOf(q)>=0; });
@@ -38388,88 +39223,77 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
     grid.innerHTML = list.map(function(v){
       var on = (v.slug === STATE.curSlug) ? ' on' : '';
       return '<div class="px-mitem'+on+'" data-slug="'+esc(v.slug)+'">'+
-        '<div class="px-mthumb"><img loading="lazy" src="'+assetUrl(v.thumb)+'" alt="'+esc(v.title)+'"></div>'+
+        '<div class="px-mthumb"><img src="'+esc(assetUrl(v.thumb))+'" alt="'+esc(v.title)+'" loading="lazy">'+(v.hasV2?'<span class="px-m3d">3D EXPLODE</span>':'')+'</div>'+
         '<div class="px-minfo"><div class="px-mtitle">'+esc(v.title)+'</div>'+
         '<div class="px-mmeta">'+v.models.length+' variant'+(v.models.length>1?'s':'')+' · '+v.partsCount+' parts · '+v.viewsCount+' figs</div></div></div>';
     }).join('');
-    grid.querySelectorAll('.px-mitem').forEach(function(card){
-      card.onclick = function(){
+    grid.querySelectorAll('.px-mitem').forEach(function(el){
+      el.onclick = function(){
         $('px-mmask').classList.remove('open');
-        var sl = card.dataset.slug;
-        var vis = STATE.manifest.visuals.find(function(x){ return x.slug === sl; });
-        var targetModel = vis.models[0];
-        if(q){
-          var matchM = vis.models.find(function(m){ return m.toUpperCase().indexOf(q) >= 0; });
-          if(matchM) targetModel = matchM;
-        }
-        loadVisual(sl, targetModel);
+        var v = STATE.manifest.visuals.find(function(x){ return x.slug === el.dataset.slug; });
+        loadVisual(el.dataset.slug, v && v.models[0]);
       };
     });
   }
 
-  function buildFooter(){
-    var st = catStats(), n = st.reduce(function(a,s){ return a+s.n; }, 0), stk = st.reduce(function(a,s){ return a+s.st; }, 0);
-    var d = STATE.curData || {}, mf = STATE.manifest || {};
-    $('px-foot').innerHTML = '<span><b>'+esc(STATE.curModel)+'</b> · '+n+' billed parts ('+stk+' in stock)</span>'+
-      '<span>'+((d.stats&&d.stats.views)||0)+' official figures · '+((d.stats&&d.stats.mapped)||0)+'/'+((d.stats&&d.stats.callouts)||0)+' refs mapped</span>'+
-      '<span>'+(mf.modelsCovered||99)+' Hero models · '+(mf.distinctParts||5190)+' parts where-used</span>'+
-      '<span style="margin-left:auto">Source: '+esc(d.manual||'Official Owner Manual')+'</span>';
-  }
-
+  /* ================= Event Wiring ================= */
   function wireEventsOnce(){
     $('px-pick-btn').onclick = openModelPicker;
     $('px-mclose').onclick = function(){ $('px-mmask').classList.remove('open'); };
-    $('px-mmask').onclick = function(e){ if(e.target.id==='px-mmask') $('px-mmask').classList.remove('open'); };
+    $('px-mmask').onclick = function(e){ if(e.target === this) this.classList.remove('open'); };
     $('px-msearch').oninput = renderModelPicker;
-    $('px-tab-home').onclick = function(){ showStage('home'); };
-    $('px-tab-views').onclick = function(){ showStage('views'); };
-    $('px-btn-explode').onclick = function(){ STATE.exploded = !STATE.exploded; applyExplode(false); };
-    $('px-btn-allparts').onclick = function(){ openCategoryScreen('__ALL__', -1); };
-    $('px-fclose').onclick = function(){ $('px-fig').classList.remove('open'); };
-    $('px-zmenu').onclick = function(e){ if(e.target.id==='px-zmenu') $('px-zmenu').classList.remove('open'); };
-    $('px-pclose').onclick = function(){ $('px-pmask').classList.remove('open'); };
-    $('px-pmask').onclick = function(e){ if(e.target.id==='px-pmask') $('px-pmask').classList.remove('open'); };
 
-    $('px-bikebox').addEventListener('click', function(e){
-      if(!STATE.exploded) return;
-      var t = e.target.closest('.px-zone');
-      if(t && t.dataset.i !== undefined && STATE.curData) openZoneChooser(STATE.curData.zones[Number(t.dataset.i)], Number(t.dataset.i));
+    $('px-gsearch-in').oninput = function(){
+      var val = this.value;
+      clearTimeout(gSearchTimer);
+      gSearchTimer = setTimeout(function(){ runGlobalSearch(val); }, 180);
+    };
+    document.addEventListener('click', function(e){
+      if(!e.target.closest('.px-gsearch')) $('px-gdrop').classList.remove('open');
     });
 
-    $('px-vzi').onclick = function(){ setVZoom(STATE.vZoom + 0.45); };
-    $('px-vzo').onclick = function(){ setVZoom(STATE.vZoom - 0.45); };
-    $('px-vzr').onclick = function(){ setVZoom(1); };
-    $('px-vscroll').addEventListener('wheel', function(e){
-      if(!e.ctrlKey) return; e.preventDefault(); setVZoom(STATE.vZoom * (e.deltaY<0 ? 1.12 : 0.89));
-    }, {passive:false});
+    $('px-tab-home').onclick = function(){ showStage('home'); };
+    $('px-tab-engine').onclick = function(){ showStage('engine'); };
+    $('px-tab-views').onclick = function(){ showStage('views'); };
+    $('px-tab-specs').onclick = function(){ showStage('specs'); };
 
-    /* Touch pinch-zoom + single-finger pan on EPC figures */
-    (function(){
-      var box = $('px-vimgbox'), sc = $('px-vscroll'), pts = new Map(), pinch = null, pan = null;
-      box.style.touchAction = 'none';
-      box.addEventListener('pointerdown', function(e){
-        pts.set(e.pointerId, [e.clientX, e.clientY]);
-        if(pts.size === 2){
-          var vals = Array.from(pts.values());
-          pinch = {d: Math.hypot(vals[0][0]-vals[1][0], vals[0][1]-vals[1][1]), z: STATE.vZoom}; pan = null;
-        } else if(pts.size === 1){
-          pan = {x:e.clientX, y:e.clientY, sl:sc.scrollLeft, st:sc.scrollTop};
-        }
-      });
-      box.addEventListener('pointermove', function(e){
-        if(!pts.has(e.pointerId)) return;
-        pts.set(e.pointerId, [e.clientX, e.clientY]);
-        if(pts.size === 2 && pinch){
-          var vals = Array.from(pts.values()), dist = Math.hypot(vals[0][0]-vals[1][0], vals[0][1]-vals[1][1]);
-          if(dist > 10) setVZoom(pinch.z * (dist / pinch.d));
-        } else if(pts.size === 1 && pan){
-          sc.scrollLeft = pan.sl - (e.clientX - pan.x);
-          sc.scrollTop = pan.st - (e.clientY - pan.y);
-        }
-      });
-      function up(e){ pts.delete(e.pointerId); if(pts.size<2) pinch=null; if(!pts.size) pan=null; }
-      box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
-    })();
+    $('px-btn-explode').onclick = function(){
+      if(isV2Model()) animateExplodeTo(STATE.exploded ? 0 : 1);
+      else { STATE.exploded = !STATE.exploded; applyExplodeV1(false); }
+    };
+    $('px-slider').oninput = function(){
+      if(STATE.animRaf){ cancelAnimationFrame(STATE.animRaf); STATE.animRaf = null; }
+      renderV2Frame(Number(this.value) / 100.0);
+    };
+    $('px-btn-wear').onclick = function(){
+      STATE.wearOpen = !STATE.wearOpen;
+      $('px-weartray').classList.toggle('open', STATE.wearOpen);
+      setTimeout(layoutStage, 30);
+    };
+    $('px-wt-close').onclick = function(){
+      STATE.wearOpen = false;
+      $('px-weartray').classList.remove('open');
+      setTimeout(layoutStage, 30);
+    };
+    $('px-btn-allparts').onclick = function(){ openCategoryScreen(null, null); };
+    $('px-fclose').onclick = function(){ $('px-fig').classList.remove('open'); };
+    $('px-zmenu').onclick = function(e){ if(e.target === this) this.classList.remove('open'); };
+    $('px-pclose').onclick = function(){ $('px-pmask').classList.remove('open'); };
+    $('px-pmask').onclick = function(e){ if(e.target === this) this.classList.remove('open'); };
+
+    $('px-ptab-used').onclick = function(){ setPartCardTab('used'); };
+    $('px-ptab-root').onclick = function(){ setPartCardTab('root'); };
+    $('px-ptab-root-fam').onclick = function(){ setPartCardTab('root-fam'); };
+    $('px-ptab-root-stk').onclick = function(){ setPartCardTab('root-stk'); };
+    $('px-pusedq').oninput = drawPartCardSubtable;
+
+    $('px-vzi').onclick = function(){ setVZoom(STATE.vZoom * 1.25); };
+    $('px-vzo').onclick = function(){ setVZoom(STATE.vZoom / 1.25); };
+    $('px-vzr').onclick = function(){ setVZoom(1); };
+
+    $('px-vscroll').addEventListener('wheel', function(e){
+      if(e.ctrlKey){ e.preventDefault(); setVZoom(STATE.vZoom * (e.deltaY < 0 ? 1.15 : 1/1.15)); }
+    }, {passive:false});
 
     $('px-p-allindia').onclick = function(){
       var pn = STATE.activePartPn; if(!pn) return;
@@ -38493,16 +39317,30 @@ html:root .oh-none{padding:16px;color:var(--ds-muted);font:400 14px/1.4 var(--ds
 
     window.addEventListener('resize', function(){
       var v = $('view-partsexplorer');
-      if(v && v.style.display !== 'none' && STATE.curData) placeZones();
+      if(v && v.style.display !== 'none' && STATE.curData && STATE.curStage === 'home') layoutStage();
     });
   }
 
-  /* Public API for test harness & cross-module integration */
+  /* Public API for E2E & cross-module integration */
   window.HeroPartsExplorer = {
     boot: window.pxBoot,
     openModel: window.pxOpenForModel,
-    explode: function(on){ STATE.exploded = (on === undefined ? !STATE.exploded : !!on); applyExplode(false); },
-    state: function(){ return {slug:STATE.curSlug, model:STATE.curModel, exploded:STATE.exploded, view:STATE.curView, visuals:STATE.manifest?STATE.manifest.visualCount:0, modelsCovered:STATE.manifest?STATE.manifest.modelsCovered:0}; }
+    openPart: function(pn){ openPartCard(pn, ''); },
+    explode: function(on){
+      if(isV2Model()) animateExplodeTo((on === undefined ? !STATE.exploded : !!on) ? 1 : 0);
+      else { STATE.exploded = (on === undefined ? !STATE.exploded : !!on); applyExplodeV1(false); }
+    },
+    setExplodePct: function(pct){ if(isV2Model()) renderV2Frame(Number(pct)/100.0); },
+    state: function(){
+      return {
+        slug: STATE.curSlug, model: STATE.curModel, isV2: isV2Model(),
+        exploded: STATE.exploded, explodePct: Math.round(STATE.explodePct * 100),
+        stage: STATE.curStage, view: STATE.curView,
+        visuals: STATE.manifest ? STATE.manifest.visualCount : 0,
+        v2Count: STATE.manifest ? (STATE.manifest.v2Count || 0) : 0,
+        modelsCovered: STATE.manifest ? STATE.manifest.modelsCovered : 0
+      };
+    }
   };
 })();
 </script>
